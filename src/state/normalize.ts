@@ -2,6 +2,8 @@ import { DEFAULT_PLAN_YEAR, PLAN_YEARS, SAFE_HARBOR_DESIGNS, type PlanYear } fro
 import type { Cohort, DeferralUnit, InputMode, PlanInputs } from './types.ts';
 
 export const MAX_COHORTS = 20;
+/** The id of the row that Part V adds. It belongs to one person and never goes into stored or shared inputs. */
+export const YOU_ID = 'you';
 const MAX_HEADCOUNT = 1_000_000;
 const MAX_MONEY = 10_000_000;
 export const MAX_LABEL = 40;
@@ -77,7 +79,7 @@ export function normalizePlanInputs(raw: unknown): PlanInputs {
     earningsRate: roundTo(clampNumber(raw.earningsRate, -50, 50, 0), 2),
     rothShare: roundTo(clampNumber(raw.rothShare, 0, 100, 0), 2),
     mode,
-    cohorts: rows.map(normalizeCohort),
+    cohorts: rows.map(normalizeCohort).filter((cohort) => cohort.id !== YOU_ID),
     quickHceAdp: roundTo(clampNumber(raw.quickHceAdp, 0, 100, 0), 2),
     quickNhceAdp: roundTo(clampNumber(raw.quickNhceAdp, 0, 100, 0), 2),
   };

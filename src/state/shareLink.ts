@@ -53,7 +53,8 @@ function decodeCohort(text: string, index: number): Record<string, unknown> {
 }
 
 /** Encodes Part I and Part II. The type of the argument keeps Part V out. */
-export function encodePlanInputs(inputs: PlanInputs): string {
+export function encodePlanInputs(rawInputs: PlanInputs): string {
+  const inputs = normalizePlanInputs(rawInputs);
   const params = new URLSearchParams();
   params.set('v', SHARE_VERSION);
   params.set('y', String(inputs.planYear));

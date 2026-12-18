@@ -12,9 +12,9 @@ export function loadPlanInputs(storage?: Pick<Storage, 'getItem'>): PlanInputs |
   }
 }
 
-export function savePlanInputs(inputs: PlanInputs, storage: Pick<Storage, 'setItem'> = window.localStorage): void {
+export function savePlanInputs(inputs: PlanInputs, storage?: Pick<Storage, 'setItem'>): void {
   try {
-    storage.setItem(PLAN_KEY, JSON.stringify(inputs));
+    (storage ?? window.localStorage).setItem(PLAN_KEY, JSON.stringify(normalizePlanInputs(inputs)));
   } catch {
     // Storage can be full or blocked. The page still works without it.
   }
