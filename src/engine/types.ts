@@ -40,6 +40,27 @@ export interface Person {
   owner: boolean;
   /** Deferral in dollars, Roth included, catch-up included. */
   deferral: number;
+  /** Turns 50 or older this year. Catch-up room applies to the refund only for such a person. */
+  catchUpEligible?: boolean;
+  /** Rows with the same group stand for one cohort. A top-paid cutoff inside a group splits it in equal shares. */
+  group?: number;
+}
+
+export type TopPaidRounding = 'down' | 'nearest' | 'up';
+
+/** The employer elects the top-paid group. The rounding of the 20% count is the employer's choice. */
+export interface TopPaidOptions {
+  rounding: TopPaidRounding;
+}
+
+export type SafeHarborDesign = 'basic' | 'enhanced' | 'nonelective' | 'qacaMatch' | 'qacaNonelective';
+
+export interface PlanSettings {
+  planYear: PlanYear;
+  topPaidGroup: TopPaidOptions | null;
+  safeHarbor: SafeHarborDesign | 'none';
+  /** Gain or loss on a refund before it is paid, as a fraction (0.05 is 5%). */
+  earningsRate: number;
 }
 
 export type HceReason =
