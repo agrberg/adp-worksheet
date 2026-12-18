@@ -37,7 +37,7 @@ Before you finish a change, run `format:check`, `lint`, `test`, `build`, and `sc
 - Add a calculator field: add an entry to the field registry and a docs anchor. A test fails otherwise.
 - Add a tax year: follow `src/engine/years/README.md` and cite the IRS notice.
 - The Content Security Policy tag is added at build time only, so it does not block the dev server.
-- No runtime network request, analytics, or CDN font. Personal inputs stay in `localStorage` and never go into a share link.
+- No runtime network request, analytics, or CDN font. Personal inputs stay in `localStorage`. They go into a share link only through the copy button that includes Part V. The other button leaves them out.
 
 ## Conventions
 
