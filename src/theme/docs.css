@@ -1,0 +1,113 @@
+.booklet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+@media (min-width: 60rem) {
+  .booklet {
+    grid-template-columns: 15rem minmax(0, 40rem);
+  }
+
+  .toc {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+.toc ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+}
+
+.toc a {
+  display: inline-block;
+  padding: 0.1rem 0;
+}
+
+.doc-section {
+  scroll-margin-top: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.doc-section h2 {
+  font-size: 1.4rem;
+}
+
+.doc-section h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-family: var(--font-chrome);
+  font-size: 1rem;
+}
+
+.doc-section p,
+.doc-section li {
+  max-width: 40rem;
+}
+
+.citation {
+  font-family: var(--font-chrome);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.quote {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  border-left: 4px solid var(--rule);
+  font-style: italic;
+}
+
+.quote footer {
+  font-style: normal;
+}
+
+.margin-note {
+  margin: 1rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--note);
+  color: var(--note);
+  font-style: italic;
+}
+
+.margin-note--opinion {
+  border-left-style: dashed;
+}
+
+.doc-table {
+  width: 100%;
+  margin: 0.75rem 0;
+  border-collapse: collapse;
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+}
+
+.doc-table th,
+.doc-table td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+
+.doc-table td.num {
+  font-family: var(--font-figures);
+  text-align: right;
+}
+
+dfn {
+  font-weight: 700;
+  font-style: normal;
+}
+
+.doc-section:focus {
+  outline: none;
+}
