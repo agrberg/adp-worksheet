@@ -1,8 +1,12 @@
+import { SiteFooter } from './components/SiteFooter.tsx';
+import { SiteHeader } from './components/SiteHeader.tsx';
+
 export function CalculatorApp() {
   return (
-    <main>
-      <h1>ADP Worksheet</h1>
-      <p>A 401(k) nondiscrimination test calculator. Not an IRS form.</p>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="page" />
+      <SiteFooter />
+    </>
   );
 }

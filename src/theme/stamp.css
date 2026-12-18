@@ -1,0 +1,69 @@
+.stamp {
+  display: inline-block;
+  padding: 0.4rem 1.25rem;
+  border: 4px double currentColor;
+  color: var(--ink);
+  font-family: var(--font-chrome);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+  transform: rotate(-4deg);
+  mask-image: radial-gradient(circle at 20% 30%, #000 98%, transparent 100%);
+  animation: stamp-thump 180ms ease-out;
+}
+
+.stamp--pass,
+.stamp--deemed-pass {
+  color: var(--pass);
+}
+
+.stamp--fail {
+  color: var(--fail);
+}
+
+.stamp--exempt {
+  color: var(--note);
+}
+
+.stamp__icon {
+  margin-right: 0.5rem;
+}
+
+.stamp__margin {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+@keyframes stamp-thump {
+  from {
+    transform: rotate(-4deg) scale(1.35);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-4deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .stamp {
+    border-color: CanvasText;
+    color: CanvasText;
+    mask-image: none;
+  }
+
+  .fail-zone {
+    fill: CanvasText;
+    stroke: CanvasText;
+  }
+}

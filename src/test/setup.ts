@@ -21,3 +21,7 @@ if (!globalThis.ResizeObserver) {
     disconnect() {}
   };
 }
+
+if (!window.matchMedia) {
+  window.matchMedia = ((query: string) => ({ matches: false, media: query })) as typeof window.matchMedia;
+}
