@@ -1,4 +1,4 @@
-import { analyze, type Analysis, type Person, type PlanSettings, type RefundRowResult } from '../engine/index.ts';
+import { analyze, type Analysis, type Person, type PlanSettings } from '../engine/index.ts';
 import type { Cohort, PlanInputs } from './types.ts';
 
 export interface PeopleRows {
@@ -62,6 +62,7 @@ export function analyzeWorkforce(inputs: PlanInputs): WorkforceAnalysis {
 export interface CohortRefund {
   /** Refund for one person of the cohort. Zero for an NHCE cohort. */
   refundEach: number;
+  refundWithEarningsEach: number;
   total: number;
   retainedAsCatchUpTotal: number;
 }
@@ -70,18 +71,37 @@ export interface CohortRefund {
 export function refundByCohort({ analysis, rows }: WorkforceAnalysis, cohortCount: number): CohortRefund[] {
   const result: CohortRefund[] = Array.from({ length: cohortCount }, () => ({
     refundEach: 0,
+    refundWithEarningsEach: 0,
     total: 0,
     retainedAsCatchUpTotal: 0,
   }));
   if (!analysis.refund) return result;
-  const hceRows = analysis.evaluation.people.filter((person) => person.isHce);
-  hceRows.forEach((person, position) => {
-    const refundRow: RefundRowResult | undefined = analysis.refund?.rows[position];
-    if (!refundRow) return;
+  analysis.refund.rows.forEach((refundRow, position) => {
+    const person = analysis.refundPeople[position];
     const target = result[rows.cohortIndex[person.sourceIndex]];
     target.refundEach += refundRow.refundEach;
+    target.refundWithEarningsEach += refundRow.refundWithEarningsEach;
     target.total += refundRow.refundTotal;
     target.retainedAsCatchUpTotal += refundRow.retainedAsCatchUpEach * person.person.weight;
   });
   return result;
+}
+
+export interface CohortStatus {
+  kind: 'hce' | 'nhce' | 'split' | 'none';
+  /** The ratio of a person in the cohort who defers, in percent. */
+  adr: number;
+}
+
+/** The HCE status and ADR of each cohort. A top-paid cutoff can split one cohort into both groups. */
+export function cohortStatuses({ analysis, rows }: WorkforceAnalysis, cohortCount: number): CohortStatus[] {
+  return Array.from({ length: cohortCount }, (_, cohort) => {
+    const mine = analysis.evaluation.people.filter(
+      (person) => rows.cohortIndex[person.sourceIndex] === cohort && person.person.weight > 0,
+    );
+    if (mine.length === 0) return { kind: 'none', adr: 0 };
+    const hceCount = mine.filter((person) => person.isHce).length;
+    const kind = hceCount === mine.length ? 'hce' : hceCount === 0 ? 'nhce' : 'split';
+    return { kind, adr: Math.max(...mine.map((person) => person.ratio)) };
+  });
 }
