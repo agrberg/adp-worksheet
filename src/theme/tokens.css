@@ -1,0 +1,65 @@
+/* Color tokens. src/theme/contrast.test.ts reads this file and checks every text and border pair. */
+
+:root {
+  color-scheme: light;
+  --paper: #f6f1e4;
+  --paper-raised: #fbf8ef;
+  --ink: #1d2433;
+  --ink-muted: #4b5568;
+  --rule: #c9c2ad;
+  --border: #7a7462;
+  --pass: #1f6b4f;
+  --fail: #b3261e;
+  --note: #1f4fa3;
+  --marker-fill: #f6e27a;
+  --focus: #1f4fa3;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #14181f;
+  --paper-raised: #1b212b;
+  --ink: #e9e4d4;
+  --ink-muted: #a8b0bf;
+  --rule: #39414f;
+  --border: #7d8798;
+  --pass: #5fcf9f;
+  --fail: #ff8a80;
+  --note: #8fb4ff;
+  --marker-fill: #3b3719;
+  --focus: #f6e27a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #14181f;
+    --paper-raised: #1b212b;
+    --ink: #e9e4d4;
+    --ink-muted: #a8b0bf;
+    --rule: #39414f;
+    --border: #7d8798;
+    --pass: #5fcf9f;
+    --fail: #ff8a80;
+    --note: #8fb4ff;
+    --marker-fill: #3b3719;
+    --focus: #f6e27a;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-border-strong: var(--border);
+  --color-pass: var(--pass);
+  --color-fail: var(--fail);
+  --color-note: var(--note);
+  --color-focus: var(--focus);
+  --color-marker-fill: var(--marker-fill);
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-chrome: ui-sans-serif, system-ui, sans-serif;
+  --font-figures: ui-monospace, 'SF Mono', Menlo, monospace;
+}
