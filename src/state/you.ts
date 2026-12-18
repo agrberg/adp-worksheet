@@ -1,5 +1,6 @@
 import { countedAmounts, limitsFor, type Analysis, type HceReason } from '../engine/index.ts';
 import { DEFAULT_PRESET } from '../presets/index.ts';
+import { withPlanYear } from './deferralDefault.ts';
 import { youCohort, type PersonalInputs } from './personal.ts';
 import { analyzeWorkforce, cohortStatuses, refundByCohort } from './toPeople.ts';
 import type { PlanInputs } from './types.ts';
@@ -30,7 +31,7 @@ export function evaluateYou(plan: PlanInputs, personal: PersonalInputs): YouResu
   if (personal.yourPay <= 0) return null;
   const usedExampleWorkforce = plan.mode !== 'workforce' || plan.cohorts.length === 0;
   const context: PlanInputs = usedExampleWorkforce
-    ? { ...plan, mode: 'workforce', cohorts: DEFAULT_PRESET.inputs.cohorts }
+    ? { ...plan, mode: 'workforce', cohorts: withPlanYear(DEFAULT_PRESET.inputs, plan.planYear).cohorts }
     : plan;
   const index = context.cohorts.length;
   const without = analyzeWorkforce(context);

@@ -1,8 +1,7 @@
-import type { StateCode } from '../engine/index.ts';
 import { YOU_ID, normalizeCohort } from './normalize.ts';
 import type { Cohort, DeferralUnit, PlanInputs } from './types.ts';
 
-/** Part V. Nothing in this file is ever written into a share link or into the plan storage key. */
+/** Part V. It is never written into the plan storage key. A share link holds it only when the person copies the full link. */
 export interface PersonalInputs {
   yourPay: number;
   /** `null` means the same as `yourPay`. */
@@ -14,9 +13,12 @@ export interface PersonalInputs {
   yourDeferralUnit: DeferralUnit;
   /** Percent. One of the federal bracket rates. */
   yourFedRate: number;
-  yourState: StateCode;
-  /** Percent. Used for California. */
+  /** Percent. The marginal rate of the state on the refund. Zero for none. */
   yourStateRate: number;
+  /** Percent of your deferrals that are Roth. It changes only the tax on your own refund. */
+  yourRothShare: number;
+  /** The state taxed the deferral when it was made, as Pennsylvania does. */
+  yourStateTaxedDeferral: boolean;
   includeMe: boolean;
 }
 
@@ -33,8 +35,9 @@ export const defaultPersonalInputs = (): PersonalInputs => ({
   yourDeferral: 0,
   yourDeferralUnit: 'percent',
   yourFedRate: 22,
-  yourState: 'none',
   yourStateRate: 0,
+  yourRothShare: 0,
+  yourStateTaxedDeferral: false,
   includeMe: true,
 });
 
@@ -50,6 +53,7 @@ export function normalizePersonalInputs(raw: unknown): PersonalInputs {
   );
   const fedRate = Number(row.yourFedRate);
   const stateRate = Number(row.yourStateRate);
+  const rothShare = Number(row.yourRothShare);
   return {
     yourPay: cohort.pay,
     yourPriorPay: cohort.priorYearPay,
@@ -59,8 +63,9 @@ export function normalizePersonalInputs(raw: unknown): PersonalInputs {
     yourDeferral: cohort.deferral,
     yourDeferralUnit: as,
     yourFedRate: (FEDERAL_RATES as readonly number[]).includes(fedRate) ? fedRate : defaults.yourFedRate,
-    yourState: row.yourState === 'PA' || row.yourState === 'CA' ? row.yourState : 'none',
     yourStateRate: Number.isFinite(stateRate) ? Math.min(20, Math.max(0, Math.round(stateRate * 100) / 100)) : 0,
+    yourRothShare: Number.isFinite(rothShare) ? Math.min(100, Math.max(0, Math.round(rothShare * 100) / 100)) : 0,
+    yourStateTaxedDeferral: row.yourStateTaxedDeferral === true,
     includeMe: row.includeMe !== false,
   };
 }

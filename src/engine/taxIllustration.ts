@@ -1,10 +1,5 @@
 import { roundToCents } from './numbers.ts';
 
-export type StateCode = 'none' | 'PA' | 'CA';
-
-/** Pennsylvania flat personal income tax rate, tax year 2004 to the present. */
-export const PA_RATE = 0.0307;
-
 /** The default federal withholding that this payment typically meets: 10% under IRC 3405(b), unless the person elects out. */
 export const TYPICAL_WITHHOLDING_RATE = 0.1;
 
@@ -17,9 +12,10 @@ export interface TaxIllustrationInput {
   rothShare: number;
   /** Fraction. */
   federalRate: number;
-  state: StateCode;
-  /** Fraction. Used for California only: Pennsylvania has one flat rate. */
+  /** Fraction. The marginal rate of the state on the taxable part. Zero for a state with no tax on wages. */
   stateRate: number;
+  /** True when the state taxed the deferral when it was made, as Pennsylvania does. Then only the earnings are taxed again. */
+  stateTaxedDeferral: boolean;
 }
 
 export interface TaxIllustration {
@@ -38,10 +34,9 @@ const dollars = (value: number): number => Math.round(value);
 export function illustrateRefundTax(input: TaxIllustrationInput): TaxIllustration {
   const gross = input.contribution + input.earnings;
   const federalTaxable = Math.max(0, input.contribution * (1 - input.rothShare) + input.earnings);
-  const stateTaxable = input.state === 'PA' ? Math.max(0, input.earnings) : input.state === 'CA' ? federalTaxable : 0;
-  const stateRate = input.state === 'PA' ? PA_RATE : input.state === 'CA' ? input.stateRate : 0;
+  const stateTaxable = input.stateTaxedDeferral ? Math.max(0, input.earnings) : federalTaxable;
   const federalTax = federalTaxable * input.federalRate;
-  const stateTax = stateTaxable * stateRate;
+  const stateTax = stateTaxable * input.stateRate;
   return {
     gross: dollars(gross),
     federalTaxable: dollars(federalTaxable),

@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { PA_RATE, illustrateRefundTax, type TaxIllustrationInput } from './taxIllustration.ts';
+import { illustrateRefundTax, type TaxIllustrationInput } from './taxIllustration.ts';
 
 const base: TaxIllustrationInput = {
   contribution: 10_000,
   earnings: 0,
   rothShare: 0,
   federalRate: 0.24,
-  state: 'none',
   stateRate: 0,
+  stateTaxedDeferral: false,
 };
 
 describe('federal', () => {
@@ -58,31 +58,37 @@ describe('federal', () => {
 });
 
 describe('state', () => {
-  test('Pennsylvania taxes the earnings only, at the flat rate', () => {
-    const result = illustrateRefundTax({ ...base, state: 'PA', earnings: 1_000, stateRate: 0.09 });
+  test('a state that taxed the deferral when it was made taxes only the earnings', () => {
+    const result = illustrateRefundTax({ ...base, stateTaxedDeferral: true, earnings: 1_000, stateRate: 0.0307 });
     expect(result.stateTaxable).toBe(1_000);
-    expect(result.stateTax).toBe(Math.round(1_000 * PA_RATE));
+    expect(result.stateTax).toBe(31);
   });
 
-  test('Pennsylvania taxes nothing when there are no earnings, whatever the rate field holds', () => {
-    expect(illustrateRefundTax({ ...base, state: 'PA', stateRate: 0.09 })).toMatchObject({
+  test('that kind of state taxes nothing when there are no earnings, whatever the rate', () => {
+    expect(illustrateRefundTax({ ...base, stateTaxedDeferral: true, stateRate: 0.09 })).toMatchObject({
       stateTaxable: 0,
       stateTax: 0,
     });
   });
 
-  test('California follows the federal taxable part at the chosen rate', () => {
-    const result = illustrateRefundTax({ ...base, state: 'CA', stateRate: 0.093, rothShare: 0.5 });
+  test('that kind of state taxes nothing when the earnings are a loss', () => {
+    expect(illustrateRefundTax({ ...base, stateTaxedDeferral: true, earnings: -400, stateRate: 0.09 }).stateTax).toBe(
+      0,
+    );
+  });
+
+  test('any other state follows the federal taxable part at the rate that is entered', () => {
+    const result = illustrateRefundTax({ ...base, stateRate: 0.093, rothShare: 0.5 });
     expect(result.stateTaxable).toBe(5_000);
     expect(result.stateTax).toBe(465);
   });
 
-  test('no state means no state tax, whatever the rate field holds', () => {
-    expect(illustrateRefundTax({ ...base, state: 'none', stateRate: 0.5 }).stateTax).toBe(0);
+  test('a rate of zero means no state tax, whatever the taxable part', () => {
+    expect(illustrateRefundTax({ ...base, stateRate: 0 })).toMatchObject({ stateTaxable: 10_000, stateTax: 0 });
   });
 
   test('net is gross less both taxes', () => {
-    const result = illustrateRefundTax({ ...base, state: 'CA', stateRate: 0.1 });
+    const result = illustrateRefundTax({ ...base, stateRate: 0.1 });
     expect(result.net).toBe(result.gross - result.federalTax - result.stateTax);
   });
 });

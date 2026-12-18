@@ -29,7 +29,6 @@ export interface PlanInputs {
   /** Percent. */
   earningsRate: number;
   /** Percent. */
-  rothShare: number;
   mode: InputMode;
   cohorts: Cohort[];
   /** Percent. Used in quick mode. */

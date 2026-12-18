@@ -9,6 +9,7 @@ import {
   runTest,
   safeHarborCost,
   safeHarborCosts,
+  summarizeTopPaid,
   type Person,
   type PlanSettings,
   type RefundRow,
@@ -483,5 +484,46 @@ describe('dollar amounts weigh each row by its headcount', () => {
     );
     expect(safeHarborCost(people, 'basic')).toEqual({ cost: 17_500, percentOfPayroll: 3.5 });
     expect(safeHarborCost(people, 'basic', { includeHces: true }).cost).toBeGreaterThan(17_500);
+  });
+});
+
+describe('the summary of the top-paid group', () => {
+  const paid = (priorYearPay: number | null, weight = 1) => rank({ priorYearPay, weight });
+  const ten = [200, 190, 180, 100, 100, 100, 100, 100, 100, 100].map((thousand) => paid(thousand * 1_000));
+
+  test('says how many people count, how many are in the group, and the lowest pay in it', () => {
+    expect(summarizeTopPaid(ten, { rounding: 'down' })).toEqual({
+      employees: 10,
+      size: 2,
+      cutoffPay: 190_000,
+      splitsAtCutoff: false,
+      withoutPay: 0,
+    });
+  });
+
+  test('has no cutoff when 20% rounds down to nobody', () => {
+    expect(summarizeTopPaid(ten.slice(0, 4), { rounding: 'down' })).toMatchObject({ size: 0, cutoffPay: null });
+  });
+
+  test('does not count a person with no pay last year, and reports how many were left out', () => {
+    const result = summarizeTopPaid([...ten, paid(null, 3)], { rounding: 'down' });
+    expect(result).toMatchObject({ employees: 10, size: 2, withoutPay: 3 });
+  });
+
+  test('reports a split when people with the cutoff pay share the last places', () => {
+    const tied = [paid(300_000), rank({ priorYearPay: 100_000, weight: 9, group: 1 })];
+    expect(summarizeTopPaid(tied, { rounding: 'down' })).toMatchObject({
+      size: 2,
+      cutoffPay: 100_000,
+      splitsAtCutoff: true,
+    });
+  });
+
+  test('agrees with the group that the test uses', () => {
+    const inGroup = evaluatePlan(ten, 2026, { topPaidGroup: { rounding: 'down' } }).people.filter(
+      (entry) => entry.isHce,
+    );
+    expect(inGroup.map((entry) => entry.person.priorYearPay)).toEqual([200_000, 190_000]);
+    expect(summarizeTopPaid(ten, { rounding: 'down' }).size).toBe(2);
   });
 });

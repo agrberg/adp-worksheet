@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { PRESETS } from '../presets/index.ts';
+import { withPlanYear } from '../state/deferralDefault.ts';
 import { encodePlanInputs } from '../state/shareLink.ts';
+import type { PersonalInputs } from '../state/personal.ts';
 import type { CohortStatus } from '../state/toPeople.ts';
 import type { InputMode, PlanInputs } from '../state/types.ts';
 import { CohortTable } from './CohortTable.tsx';
@@ -11,23 +13,29 @@ import { PartHeader } from './PartHeader.tsx';
 
 interface PartIIProps {
   inputs: PlanInputs;
+  personal: PersonalInputs;
   statuses: CohortStatus[] | null;
   onChange: (patch: Partial<PlanInputs>) => void;
   onReplace: (inputs: PlanInputs) => void;
 }
 
-function shareUrl(inputs: PlanInputs): string {
-  return `${window.location.origin}${window.location.pathname}#${encodePlanInputs(inputs)}`;
+function shareUrl(inputs: PlanInputs, personal?: PersonalInputs): string {
+  return `${window.location.origin}${window.location.pathname}#${encodePlanInputs(inputs, personal)}`;
 }
 
-export function PartII({ inputs, statuses, onChange, onReplace }: PartIIProps) {
+export function PartII({ inputs, personal, statuses, onChange, onReplace }: PartIIProps) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');
-  const activePreset = PRESETS.find((preset) => JSON.stringify(preset.inputs) === JSON.stringify(inputs));
+  const [copiedLink, setCopiedLink] = useState('');
+  const activePreset = PRESETS.find(
+    (preset) => JSON.stringify(withPlanYear(preset.inputs, inputs.planYear)) === JSON.stringify(inputs),
+  );
 
-  const copy = async () => {
+  const copy = async (withPartV: boolean) => {
+    const link = shareUrl(inputs, withPartV ? personal : undefined);
+    setCopiedLink(link);
     setCopyState('idle');
     try {
-      await navigator.clipboard.writeText(shareUrl(inputs));
+      await navigator.clipboard.writeText(link);
       setCopyState('copied');
     } catch {
       setCopyState('manual');
@@ -46,7 +54,7 @@ export function PartII({ inputs, statuses, onChange, onReplace }: PartIIProps) {
           value={activePreset?.id ?? ''}
           onChange={(event) => {
             const preset = PRESETS.find((candidate) => candidate.id === event.target.value);
-            if (preset) onReplace(preset.inputs);
+            if (preset) onReplace(withPlanYear(preset.inputs, inputs.planYear));
           }}
         >
           <option value="">Your own numbers</option>
@@ -69,7 +77,12 @@ export function PartII({ inputs, statuses, onChange, onReplace }: PartIIProps) {
           </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="workforce">
-          <CohortTable cohorts={inputs.cohorts} statuses={statuses} onChange={(cohorts) => onChange({ cohorts })} />
+          <CohortTable
+            planYear={inputs.planYear}
+            cohorts={inputs.cohorts}
+            statuses={statuses}
+            onChange={(cohorts) => onChange({ cohorts })}
+          />
         </Tabs.Content>
         <Tabs.Content value="quick">
           <div className="field-grid">
@@ -96,8 +109,11 @@ export function PartII({ inputs, statuses, onChange, onReplace }: PartIIProps) {
       </Tabs.Root>
 
       <div className="share">
-        <button type="button" className="button" onClick={copy}>
+        <button type="button" className="button" onClick={() => copy(true)}>
           Copy share link
+        </button>
+        <button type="button" className="button" onClick={() => copy(false)}>
+          Copy link without Part V
         </button>
         <span role="status">
           {copyState === 'copied'
@@ -107,9 +123,11 @@ export function PartII({ inputs, statuses, onChange, onReplace }: PartIIProps) {
               : ''}
         </span>
         {copyState === 'manual' && (
-          <input readOnly aria-label="Share link" value={shareUrl(inputs)} onFocus={(event) => event.target.select()} />
+          <input readOnly aria-label="Share link" value={copiedLink} onFocus={(event) => event.target.select()} />
         )}
-        <p className="field__hint">The link holds Parts I and II only. It never holds Part V.</p>
+        <p className="field__hint">
+          The share link holds every part, including Part V. The link without Part V holds Parts I and II only.
+        </p>
       </div>
     </section>
   );

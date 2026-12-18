@@ -1,4 +1,11 @@
-import { analyze, type Analysis, type Person, type PlanSettings } from '../engine/index.ts';
+import {
+  analyze,
+  summarizeTopPaid,
+  type Analysis,
+  type Person,
+  type PlanSettings,
+  type TopPaidSummary,
+} from '../engine/index.ts';
 import type { Cohort, PlanInputs } from './types.ts';
 
 export interface PeopleRows {
@@ -47,6 +54,13 @@ export function planSettings(inputs: PlanInputs): PlanSettings {
     safeHarbor: inputs.safeHarbor,
     earningsRate: inputs.earningsRate / 100,
   };
+}
+
+/** `null` when the election is off or the Form is in quick-check mode, which has no groups of people. */
+export function topPaidSummary(inputs: PlanInputs): TopPaidSummary | null {
+  const options = planSettings(inputs).topPaidGroup;
+  if (!options || inputs.mode !== 'workforce') return null;
+  return summarizeTopPaid(toPeople(inputs.cohorts).people, options);
 }
 
 export interface WorkforceAnalysis {

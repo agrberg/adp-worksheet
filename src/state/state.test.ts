@@ -1,10 +1,12 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+import { limitsFor } from '../engine/index.ts';
 import { PRESETS } from '../presets/index.ts';
+import { NHCE_DEFAULT_PERCENT, withDeferralDefault, withPlanYear } from './deferralDefault.ts';
 import { MAX_COHORTS, defaultPlanInputs, normalizePlanInputs, withDeferralUnit } from './normalize.ts';
 import { SHARE_KEYS, decodePlanInputs, encodePlanInputs } from './shareLink.ts';
-import { PLAN_KEY, loadPlanInputs, savePlanInputs } from './storage.ts';
+import { PLAN_KEY, canStore, clearPlanInputs, loadPlanInputs, savePlanInputs } from './storage.ts';
 import { analyzeWorkforce, planSettings, refundByCohort, toPeople } from './toPeople.ts';
-import type { Cohort } from './types.ts';
+import type { Cohort, PlanInputs } from './types.ts';
 
 const cohort = (overrides: Partial<Cohort> = {}): Cohort => ({
   id: 'c0',
@@ -46,14 +48,12 @@ describe('normalizePlanInputs', () => {
       planYear: 1999,
       safeHarbor: 'bogus',
       earningsRate: 900,
-      rothShare: -5,
       mode: 'other',
       cohorts: [{ headcount: -4, pay: 'abc', participation: 250, deferral: Infinity, deferralUnit: 'x' }, 'junk', null],
     });
     expect(result.planYear).toBe(2026);
     expect(result.safeHarbor).toBe('none');
     expect(result.earningsRate).toBe(50);
-    expect(result.rothShare).toBe(0);
     expect(result.mode).toBe('workforce');
     expect(result.cohorts).toHaveLength(3);
     expect(result.cohorts[0]).toMatchObject({
@@ -94,7 +94,6 @@ describe('share link', () => {
       topPaidGroup: true,
       safeHarbor: 'qacaMatch',
       earningsRate: 4.5,
-      rothShare: 30,
       mode: 'quick',
       quickHceAdp: 6.25,
       quickNhceAdp: 3.5,
@@ -132,7 +131,14 @@ describe('share link', () => {
   });
 
   test('uses only the allowed keys, and a key from Part V never appears', () => {
-    const withPersonal = { ...PRESETS[0].inputs, yourPay: 123_456, yourDeferral: 9, yourState: 'PA', includeMe: true };
+    const withPersonal = {
+      ...PRESETS[0].inputs,
+      yourPay: 123_456,
+      yourDeferral: 9,
+      yourStateRate: 3,
+      yourStateTaxedDeferral: true,
+      includeMe: true,
+    };
     const params = new URLSearchParams(encodePlanInputs(withPersonal));
     expect([...new Set(params.keys())].every((key) => (SHARE_KEYS as readonly string[]).includes(key))).toBe(true);
     expect(params.toString()).not.toMatch(/123456|yourPay|PA|includeMe/);
@@ -180,6 +186,38 @@ describe('storage', () => {
         },
       }),
     ).not.toThrow();
+  });
+
+  test('canStore is false when the browser refuses a write, and leaves no probe behind', () => {
+    const storage = { ...memory(), removeItem: () => undefined };
+    expect(canStore(storage)).toBe(true);
+    expect(
+      canStore({
+        setItem: () => {
+          throw new Error('blocked');
+        },
+        removeItem: () => undefined,
+      }),
+    ).toBe(false);
+  });
+
+  test('a browser that blocks site data does not break the default storage', () => {
+    vi.stubGlobal(
+      'window',
+      Object.defineProperty({}, 'localStorage', {
+        get: () => {
+          throw new DOMException('blocked', 'SecurityError');
+        },
+      }),
+    );
+    try {
+      expect(loadPlanInputs()).toBeNull();
+      expect(() => savePlanInputs(PRESETS[0].inputs)).not.toThrow();
+      expect(canStore()).toBe(false);
+      expect(() => clearPlanInputs()).not.toThrow();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 
@@ -295,5 +333,86 @@ describe('withDeferralUnit', () => {
   test('returns the same row when the unit does not change', () => {
     const row = cohort();
     expect(withDeferralUnit(row, row.deferralUnit)).toBe(row);
+  });
+});
+
+describe('withDeferralDefault', () => {
+  const row = (patch: Partial<Cohort> = {}): Cohort => cohort({ deferral: NHCE_DEFAULT_PERCENT, ...patch });
+  const limit2026 = limitsFor(2026).electiveDeferralLimit;
+
+  test.each([
+    ['an owner', { owner: true }],
+    ['pay above the threshold', { pay: 160_001 }],
+  ])('a group that becomes an HCE through %s starts at the limit in dollars', (_name, patch) => {
+    const before = row();
+    expect(withDeferralDefault(before, { ...before, ...patch }, 2026)).toMatchObject({
+      deferralUnit: 'dollars',
+      deferral: limit2026,
+    });
+  });
+
+  test('pay equal to the threshold is not above it, so nothing changes', () => {
+    const before = row();
+    const after = { ...before, pay: limitsFor(2025).hceCompThreshold };
+    expect(withDeferralDefault(before, after, 2026)).toBe(after);
+  });
+
+  test('a deferral that a person typed is never replaced', () => {
+    const before = row({ deferral: 8 });
+    const after = { ...before, owner: true };
+    expect(withDeferralDefault(before, after, 2026)).toBe(after);
+  });
+
+  test('a group that was already an HCE keeps its deferral', () => {
+    const before = row({ owner: true });
+    const after = { ...before, pay: 300_000 };
+    expect(withDeferralDefault(before, after, 2026)).toBe(after);
+  });
+
+  test('a new hire with high pay is not an HCE, so nothing changes', () => {
+    const before = row({ newHire: true });
+    const after = { ...before, pay: 300_000 };
+    expect(withDeferralDefault(before, after, 2026)).toBe(after);
+  });
+
+  test('a group that stops being an HCE returns to the default only when it still has the limit', () => {
+    const hce = row({ pay: 300_000, deferralUnit: 'dollars', deferral: limit2026 });
+    expect(withDeferralDefault(hce, { ...hce, pay: 50_000 }, 2026)).toMatchObject({
+      deferralUnit: 'percent',
+      deferral: NHCE_DEFAULT_PERCENT,
+    });
+    const typed = { ...hce, deferral: 20_000 };
+    const after = { ...typed, pay: 50_000 };
+    expect(withDeferralDefault(typed, after, 2026)).toBe(after);
+  });
+});
+
+describe('withPlanYear', () => {
+  const plan = (rows: Partial<Cohort>[]): PlanInputs => ({
+    ...defaultPlanInputs(),
+    planYear: 2026,
+    cohorts: rows.map((patch, index) => ({ ...cohort({ id: `c${index}` }), ...patch })),
+  });
+
+  test('moves a group that defers the old limit in dollars to the new limit', () => {
+    const moved = withPlanYear(plan([{ deferralUnit: 'dollars', deferral: 24_500 }]), 2027);
+    expect(moved.planYear).toBe(2027);
+    expect(moved.cohorts[0]).toMatchObject({ deferralUnit: 'dollars', deferral: 25_500 });
+  });
+
+  test('leaves a typed dollar amount, a percent that equals the limit, and the other fields alone', () => {
+    const input = plan([
+      { deferralUnit: 'dollars', deferral: 10_000 },
+      { deferralUnit: 'percent', deferral: 24_500 },
+      { pay: 31_000 },
+    ]);
+    const moved = withPlanYear(input, 2027);
+    expect(moved.cohorts.map((cohort) => cohort.deferral)).toEqual([10_000, 24_500, input.cohorts[2].deferral]);
+    expect(moved.cohorts[2].pay).toBe(31_000);
+  });
+
+  test('returns equal cohorts when the year does not change', () => {
+    const input = plan([{ deferralUnit: 'dollars', deferral: 24_500 }]);
+    expect(withPlanYear(input, 2026).cohorts).toEqual(input.cohorts);
   });
 });

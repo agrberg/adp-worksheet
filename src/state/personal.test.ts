@@ -1,5 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
+import { limitsFor } from '../engine/index.ts';
 import { PRESETS } from '../presets/index.ts';
+import { defaultPlanInputs } from './normalize.ts';
 import {
   PERSONAL_KEY,
   clearPersonalInputs,
@@ -12,7 +14,7 @@ import {
   type PersonalInputs,
 } from './personal.ts';
 import { PLAN_KEY, savePlanInputs } from './storage.ts';
-import { encodePlanInputs } from './shareLink.ts';
+import { SHARE_KEYS, decodePersonalInputs, decodePlanInputs, encodePlanInputs } from './shareLink.ts';
 import { analyzeWorkforce } from './toPeople.ts';
 import { evaluateYou } from './you.ts';
 
@@ -39,15 +41,16 @@ describe('normalizePersonalInputs', () => {
     const result = normalizePersonalInputs({
       yourPay: -5,
       yourFedRate: 99,
-      yourState: 'TX',
       yourStateRate: 500,
+      yourRothShare: 250,
       includeMe: 'no',
     });
     expect(result).toMatchObject({
       yourPay: 0,
       yourFedRate: 22,
-      yourState: 'none',
+      yourStateTaxedDeferral: false,
       yourStateRate: 20,
+      yourRothShare: 100,
       includeMe: true,
     });
   });
@@ -92,7 +95,7 @@ describe('storage', () => {
     }
   });
 
-  test('plan storage and the share link never hold a personal value', () => {
+  test('plan storage and the plan-only share link never hold a personal value', () => {
     const storage = memory();
     const plan = { ...broadMix, ...me({ yourPay: 123_457 }) };
     savePlanInputs(plan, storage);
@@ -138,6 +141,16 @@ describe('withMe', () => {
 });
 
 describe('evaluateYou', () => {
+  test('the example workforce that gives a plan context follows the plan year', () => {
+    const empty = { ...defaultPlanInputs(), planYear: 2027 as const, cohorts: [] };
+    const result = evaluateYou(empty, me({ yourPay: 50_000 }))!;
+    const deferrals = result.analysis.evaluation.people
+      .filter((person) => person.isHce && person.person.deferral > 0)
+      .map((person) => person.person.deferral);
+    expect(deferrals.length).toBeGreaterThan(0);
+    expect(new Set(deferrals)).toEqual(new Set([limitsFor(2027).electiveDeferralLimit]));
+  });
+
   test('returns null until a pay is entered', () => {
     expect(evaluateYou(broadMix, me({ yourPay: 0 }))).toBeNull();
   });
@@ -205,5 +218,35 @@ describe('evaluateYou', () => {
     expect(nhce.nhceAdpWith).not.toBe(nhce.nhceAdpWithout);
     const hce = evaluateYou(broadMix, me({ yourOwner: true }))!;
     expect(hce.nhceAdpWith).toBe(hce.nhceAdpWithout);
+  });
+});
+
+describe('the share link with Part V', () => {
+  test('round trips every personal field, and a plan-only link has none', () => {
+    const mine = me({
+      yourPay: 123_456,
+      yourPriorPay: 98_000,
+      yourNotEmployed: false,
+      yourOwner: true,
+      yourCatchUpEligible: true,
+      yourDeferral: 9_000,
+      yourDeferralUnit: 'dollars',
+      yourFedRate: 32,
+      yourStateRate: 3.07,
+      yourRothShare: 40,
+      yourStateTaxedDeferral: true,
+      includeMe: false,
+    });
+    const link = encodePlanInputs(broadMix, mine);
+    expect(decodePersonalInputs(link)).toEqual(mine);
+    expect(decodePlanInputs(link)).toEqual(broadMix);
+    expect(decodePersonalInputs(encodePlanInputs(broadMix))).toBeNull();
+  });
+
+  test('every key in a full link is a known key', () => {
+    const keys = [
+      ...new Set(new URLSearchParams(encodePlanInputs(broadMix, me({ yourPay: 1, yourOwner: true }))).keys()),
+    ];
+    expect(keys.every((key) => (SHARE_KEYS as readonly string[]).includes(key))).toBe(true);
   });
 });

@@ -1,16 +1,16 @@
 import { useState } from 'react';
-
-type Theme = 'light' | 'dark';
+import { readStoredTheme, storeTheme, type Theme } from '../theme/preference.ts';
 
 const systemTheme = (): Theme => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 export function SiteHeader({ heading = 'ADP Worksheet' }: { heading?: string }) {
   const [theme, setTheme] = useState<Theme>(
-    () => (document.documentElement.dataset.theme as Theme | undefined) ?? systemTheme(),
+    () => (document.documentElement.dataset.theme as Theme | undefined) ?? readStoredTheme() ?? systemTheme(),
   );
   const toggle = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
+    storeTheme(next);
     setTheme(next);
   };
   const base = import.meta.env.BASE_URL;
@@ -22,8 +22,8 @@ export function SiteHeader({ heading = 'ADP Worksheet' }: { heading?: string }) 
           <a href={base}>The Form</a>
           <a href={`${base}docs.html`}>The Instructions</a>
           <a href="https://github.com/agrberg/adp-worksheet">Source code</a>
-          <button type="button" className="site-header__toggle" aria-pressed={theme === 'dark'} onClick={toggle}>
-            Dark mode
+          <button type="button" className="site-header__toggle" onClick={toggle}>
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
         </nav>
       </div>

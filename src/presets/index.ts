@@ -1,4 +1,4 @@
-import type { PlanStatus } from '../engine/index.ts';
+import { DEFAULT_PLAN_YEAR, limitsFor, type PlanStatus } from '../engine/index.ts';
 import { defaultPlanInputs, normalizePlanInputs } from '../state/normalize.ts';
 import type { Cohort, PlanInputs } from '../state/types.ts';
 
@@ -13,6 +13,12 @@ export interface Preset {
 }
 
 type CohortSeed = Partial<Cohort> & Pick<Cohort, 'label' | 'headcount' | 'pay' | 'participation' | 'deferral'>;
+
+/** A highly compensated group that defers the most that the plan year allows. */
+const MAX_DEFERRAL = {
+  deferral: limitsFor(DEFAULT_PLAN_YEAR).electiveDeferralLimit,
+  deferralUnit: 'dollars',
+} as const;
 
 const cohort = (index: number, seed: CohortSeed): Cohort => ({
   id: `c${index}`,
@@ -30,13 +36,13 @@ const plan = (overrides: Partial<PlanInputs>, seeds: CohortSeed[]): PlanInputs =
 const LOW_PARTICIPATION: CohortSeed[] = [
   { label: 'Support staff', headcount: 60, pay: 42_000, participation: 25, deferral: 4 },
   { label: 'Technicians', headcount: 25, pay: 70_000, participation: 40, deferral: 5 },
-  { label: 'Executives', headcount: 6, pay: 260_000, participation: 100, deferral: 8 },
-  { label: 'Directors', headcount: 4, pay: 180_000, participation: 100, deferral: 6 },
+  { label: 'Executives', headcount: 6, pay: 260_000, participation: 100, ...MAX_DEFERRAL },
+  { label: 'Directors', headcount: 4, pay: 180_000, participation: 100, ...MAX_DEFERRAL },
 ];
 
 const TOP_PAID_WORKFORCE: CohortSeed[] = [
-  { label: 'Senior leaders', headcount: 10, pay: 260_000, participation: 100, deferral: 2 },
-  { label: 'Senior engineers', headcount: 30, pay: 180_000, participation: 100, deferral: 8 },
+  { label: 'Senior leaders', headcount: 10, pay: 260_000, participation: 100, ...MAX_DEFERRAL },
+  { label: 'Senior engineers', headcount: 30, pay: 180_000, participation: 100, ...MAX_DEFERRAL },
   { label: 'Associates', headcount: 10, pay: 60_000, participation: 50, deferral: 4 },
 ];
 
@@ -50,8 +56,8 @@ export const PRESETS: readonly Preset[] = [
       { label: 'Support staff', headcount: 40, pay: 48_000, participation: 80, deferral: 6 },
       { label: 'Technicians', headcount: 30, pay: 85_000, participation: 85, deferral: 7 },
       { label: 'Managers', headcount: 12, pay: 130_000, participation: 90, deferral: 8 },
-      { label: 'Executives', headcount: 5, pay: 240_000, participation: 100, deferral: 6 },
-      { label: 'Directors', headcount: 4, pay: 175_000, participation: 75, deferral: 5 },
+      { label: 'Executives', headcount: 5, pay: 400_000, participation: 100, ...MAX_DEFERRAL },
+      { label: 'Directors', headcount: 4, pay: 300_000, participation: 75, ...MAX_DEFERRAL },
     ]),
   },
   {
@@ -69,7 +75,7 @@ export const PRESETS: readonly Preset[] = [
     inputs: plan({}, [
       { label: 'Entry level', headcount: 80, pay: 36_000, participation: 20, deferral: 3 },
       { label: 'Mid level', headcount: 12, pay: 95_000, participation: 30, deferral: 4 },
-      { label: 'High earners', headcount: 8, pay: 220_000, participation: 100, deferral: 10 },
+      { label: 'High earners', headcount: 8, pay: 220_000, participation: 100, ...MAX_DEFERRAL },
     ]),
   },
   {
@@ -80,7 +86,7 @@ export const PRESETS: readonly Preset[] = [
     inputs: plan({}, [
       { label: 'Entry level', headcount: 80, pay: 36_000, participation: 5, deferral: 3 },
       { label: 'Heavy savers', headcount: 10, pay: 150_000, participation: 100, deferral: 14 },
-      { label: 'High earners', headcount: 8, pay: 220_000, participation: 100, deferral: 3 },
+      { label: 'High earners', headcount: 8, pay: 400_000, participation: 40, ...MAX_DEFERRAL },
     ]),
   },
   {
@@ -109,7 +115,9 @@ export const PRESETS: readonly Preset[] = [
     title: 'All HCEs',
     lesson: 'With no NHCEs the plan is deemed to pass.',
     expected: 'deemed-pass',
-    inputs: plan({}, [{ label: 'Owners', headcount: 3, pay: 150_000, owner: true, participation: 100, deferral: 10 }]),
+    inputs: plan({}, [
+      { label: 'Owners', headcount: 3, pay: 150_000, owner: true, participation: 100, ...MAX_DEFERRAL },
+    ]),
   },
 ];
 
