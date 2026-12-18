@@ -6,6 +6,8 @@ export interface FieldDefinition {
   id: string;
   part: FieldPart;
   label: string;
+  /** A shorter name for a column heading. The full label names the box for a screen reader. */
+  columnLabel?: string;
   /** One sentence of 140 characters or fewer. */
   hint: string;
   anchor: SectionId;
@@ -16,7 +18,7 @@ export const FIELDS = [
     id: 'planYear',
     part: 'I',
     label: 'Plan year',
-    hint: 'The plan year you test. It sets the dollar limits and the HCE pay threshold.',
+    hint: 'Sets the dollar limits and the HCE pay threshold.',
     anchor: 'plan-year',
   },
   {
@@ -30,21 +32,21 @@ export const FIELDS = [
     id: 'safeHarbor',
     part: 'I',
     label: 'Safe harbor design',
-    hint: 'A plan design that skips the test in return for an employer contribution.',
+    hint: 'Skips the test in return for an employer contribution.',
     anchor: 'safe-harbor',
   },
   {
     id: 'earningsRate',
     part: 'I',
-    label: 'Earnings on a refund',
-    hint: 'Gain or loss on the money before a refund. It changes the refund, not the test.',
+    label: 'Earnings %',
+    hint: 'Gain or loss on the money if a refund is needed.',
     anchor: 'refund-earnings',
   },
   {
     id: 'rothShare',
-    part: 'I',
-    label: 'Roth share of deferrals',
-    hint: 'Part of deferrals that are Roth. It changes the tax on a refund.',
+    part: 'V',
+    label: 'Roth share %',
+    hint: 'The Roth part of a refund is not taxed. Earnings are.',
     anchor: 'roth-refunds',
   },
   {
@@ -72,6 +74,7 @@ export const FIELDS = [
     id: 'priorYearPay',
     part: 'II',
     label: 'Pay last year',
+    columnLabel: 'Last year',
     hint: "Last year's pay. It decides HCE status. Blank means the same as this year.",
     anchor: 'hce-lookback',
   },
@@ -79,6 +82,7 @@ export const FIELDS = [
     id: 'newHire',
     part: 'II',
     label: 'New hire',
+    columnLabel: 'New',
     hint: 'No pay from this employer last year. Such employees are NHCEs by pay.',
     anchor: 'new-hires',
   },
@@ -93,6 +97,7 @@ export const FIELDS = [
     id: 'catchUpEligible',
     part: 'II',
     label: 'Age 50 or older',
+    columnLabel: '50+',
     hint: 'Turns 50 this year. Part of a refund can stay in the plan as catch-up.',
     anchor: 'catch-up-treatment',
   },
@@ -124,60 +129,84 @@ export const FIELDS = [
     hint: 'Average deferral percent of the NHCE group.',
     anchor: 'adp-definition',
   },
-  { id: 'yourPay', part: 'V', label: 'Your pay', hint: 'Your pay in the plan year.', anchor: 'compensation-cap' },
+  {
+    id: 'yourPay',
+    part: 'V',
+    label: 'Your pay',
+    hint: "This year's pay determines your ADR.",
+    anchor: 'compensation-cap',
+  },
   {
     id: 'yourPriorPay',
     part: 'V',
     label: 'Your pay last year',
-    hint: 'Your pay last year. Default: the same as this year.',
+    hint: "Last year's pay determines your HCE status.",
     anchor: 'hce-lookback',
   },
   {
     id: 'yourNotEmployed',
     part: 'V',
-    label: 'No pay last year',
-    hint: 'You had no pay from this employer last year.',
+    label: 'Hired this year?',
+    hint: 'A new hire has no pay last year.',
     anchor: 'new-hires',
   },
   {
     id: 'yourOwner',
     part: 'V',
-    label: 'You are an owner',
-    hint: 'You own more than 5% of the business.',
+    label: 'Owner of more than 5%',
+    hint: 'An owner is an HCE at any pay.',
     anchor: 'owners',
   },
   {
     id: 'yourCatchUpEligible',
     part: 'V',
-    label: 'You are 50 or older',
-    hint: 'You turn 50 this year. Part of a refund can stay in the plan as catch-up.',
+    label: '50 or older by 12/31',
+    hint: 'Part of a refund can stay in the plan as catch-up.',
     anchor: 'catch-up-treatment',
   },
   {
     id: 'yourDeferral',
     part: 'V',
     label: 'Your deferral',
-    hint: 'What you defer in the plan year.',
+    hint: "Counted up to the plan year's deferral limit.",
     anchor: 'deferral-limit',
   },
   {
     id: 'yourFedRate',
     part: 'V',
     label: 'Federal marginal rate',
-    hint: 'Your federal marginal rate. It prices the refund tax illustration.',
+    hint: 'Refunds are taxed at the marginal rate.',
     anchor: 'refund-tax',
   },
-  { id: 'yourState', part: 'V', label: 'State', hint: 'State for the tax illustration.', anchor: 'refund-state-tax' },
+  {
+    id: 'yourStateRate',
+    part: 'V',
+    label: 'State marginal rate',
+    hint: "Your state's marginal tax rate.",
+    anchor: 'refund-state-tax',
+  },
+  {
+    id: 'yourStateTaxedDeferral',
+    part: 'V',
+    label: 'State taxes 401(k) deferrals',
+    hint: 'Check the box if your state counts 401(k) deferrals as income, e.g. PA.',
+    anchor: 'refund-state-tax',
+  },
   {
     id: 'includeMe',
     part: 'V',
-    label: 'Include me in the workforce',
-    hint: 'Add you as one extra row in the workforce above.',
+    label: 'Include myself in Workforce',
+    hint: 'Your numbers join the test. No row appears in Part II.',
     anchor: 'personal-section',
   },
 ] as const satisfies readonly FieldDefinition[];
 
 export type FieldId = (typeof FIELDS)[number]['id'];
+
+export function columnLabelOf(id: FieldId): string {
+  const field: FieldDefinition = fieldById(id);
+  return field.columnLabel ?? field.label;
+}
 
 export function fieldById(id: FieldId): (typeof FIELDS)[number] {
   return FIELDS.find((field) => field.id === id)!;

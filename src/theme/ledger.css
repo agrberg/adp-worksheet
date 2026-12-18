@@ -1,0 +1,473 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0 1.5rem;
+}
+
+.field-grid--settings {
+  grid-template-columns: minmax(7rem, 0.6fr) minmax(14rem, 1.4fr) minmax(9rem, 1fr);
+}
+
+.field-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .field-grid--settings,
+  .field-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-chrome);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.button--quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+.preset-menu {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 28rem;
+  margin-bottom: 1rem;
+}
+
+.preset-menu select,
+.cohort-table input:not([type='checkbox']),
+.cohort-table select,
+.share input {
+  box-sizing: border-box;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-figures);
+  font-size: 0.9rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.tabs__trigger {
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-chrome);
+  cursor: pointer;
+}
+
+.tabs__trigger[data-state='active'] {
+  background: var(--marker-fill);
+  font-weight: 700;
+}
+
+.cohort-table {
+  overflow-x: auto;
+}
+
+.cohort-table table,
+.plain-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cohort-table th,
+.cohort-table td,
+.plain-table th,
+.plain-table td {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cohort-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+
+.cohort-table tbody tr:focus-within {
+  background: var(--marker-fill);
+}
+
+.cohort-table td input:not([type='checkbox']) {
+  width: 4.75rem;
+}
+
+.cohort-table td:first-child input {
+  width: 8rem;
+}
+
+.cohort-table td {
+  vertical-align: middle;
+}
+
+.cohort-table th.num,
+.plain-table .num {
+  text-align: right;
+}
+
+.cohort-table input.num {
+  text-align: right;
+}
+
+.plain-table td.num {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+}
+
+.deferral-cell {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.deferral-cell input:not([type='checkbox']) {
+  width: 4.5rem;
+}
+
+.field .deferral-cell {
+  min-width: 0;
+}
+
+.field .deferral-cell input:not([type='checkbox']) {
+  flex: 1 1 5rem;
+  min-width: 0;
+  width: 5rem;
+}
+
+.field .deferral-cell select {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.cohort-table tfoot th,
+.cohort-table tfoot td {
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.cohort-table td.status-cell {
+  white-space: nowrap;
+}
+
+.ledger-status {
+  display: flex;
+  width: 6.75rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ledger-ratio {
+  color: var(--ink-muted);
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cohort-table input:disabled {
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cell-label {
+  display: none;
+}
+
+.help-term {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--note);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dashed;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.popover {
+  position: relative;
+  max-width: 18rem;
+  padding: 0.75rem 2rem 0.75rem 0.75rem;
+  border: 2px solid var(--ink);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+}
+
+.popover__hint {
+  margin: 0 0 0.4rem;
+}
+
+.popover__close {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.4rem;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.cohort-table__actions,
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.worksheet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.worksheet__lines {
+  flex: 1 1 28rem;
+}
+
+.worksheet__stamp {
+  flex: 0 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+.derived {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin: 1.5rem 0;
+}
+
+.derived div {
+  display: grid;
+}
+
+.derived dt {
+  color: var(--ink-muted);
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+}
+
+.derived dd {
+  margin: 0;
+  font-family: var(--font-figures);
+  font-size: 1.25rem;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.5rem;
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+}
+
+.chart figcaption {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.chart__tick,
+.chart__axis {
+  fill: var(--ink);
+  font-family: var(--font-chrome);
+  font-size: 11px;
+}
+
+.bar--ink {
+  fill: var(--ink-muted);
+}
+
+.bar--limit {
+  fill: var(--ink);
+}
+
+.bar--pass {
+  fill: var(--pass);
+}
+
+.bar--fail {
+  fill: var(--fail);
+}
+
+.plain-table {
+  margin: 0.75rem 0;
+}
+
+.plain-table tr[aria-current='true'] {
+  background: var(--marker-fill);
+}
+
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-chrome);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 800px) {
+  .cohort-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    visibility: hidden;
+  }
+
+  .cohort-table table,
+  .cohort-table tbody,
+  .cohort-table tfoot,
+  .cohort-table tr,
+  .cohort-table td,
+  .cohort-table th {
+    display: block;
+  }
+
+  .cohort-table tbody tr {
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    border: 2px solid var(--ink);
+    background: var(--paper-raised);
+  }
+
+  .cohort-table td {
+    border-bottom: none;
+  }
+
+  .cohort-table td input:not([type='checkbox']),
+  .cohort-table td:first-child input {
+    width: 100%;
+  }
+
+  .cell-label {
+    display: block;
+    font-weight: 700;
+  }
+
+  .cohort-table tbody tr {
+    position: relative;
+  }
+
+  .cohort-table td.check-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .check-cell input {
+    order: 1;
+  }
+
+  .check-cell .cell-label {
+    order: 2;
+  }
+
+  .cohort-table td.remove-cell {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    padding: 0;
+  }
+}
+
+section h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-family: var(--font-chrome);
+  font-size: 1rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+}
+
+@media (min-width: 801px) {
+  .cohort-table td input:not([type='checkbox']) {
+    width: 4.25rem;
+  }
+
+  .cohort-table td:first-child input {
+    width: 8rem;
+  }
+
+  .deferral-cell input:not([type='checkbox']) {
+    width: 3.5rem;
+  }
+
+  .deferral-cell select {
+    width: 4.5rem;
+  }
+}
+
+.preset-menu {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.preset-menu select {
+  max-width: 100%;
+}
+
+@media (max-width: 800px) {
+  .worksheet__stamp {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 1rem 0.75rem;
+  }
+
+  .stamp {
+    box-sizing: border-box;
+    max-width: 85%;
+    font-size: 1.4rem;
+  }
+}
