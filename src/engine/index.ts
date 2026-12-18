@@ -34,3 +34,11 @@ export type {
   YearSource,
 } from './types.ts';
 export { DEFAULT_PLAN_YEAR, PLAN_YEARS, YEAR_LIMITS, limitsFor } from './years/index.ts';
+export {
+  illustrateRefundTax,
+  PA_RATE,
+  TYPICAL_WITHHOLDING_RATE,
+  type StateCode,
+  type TaxIllustration,
+  type TaxIllustrationInput,
+} from './taxIllustration.ts';
