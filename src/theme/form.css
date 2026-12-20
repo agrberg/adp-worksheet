@@ -122,6 +122,8 @@ a {
 .field select {
   box-sizing: border-box;
   width: 100%;
+  /* Chrome sizes a select and an input differently from the same padding, so both get one explicit height. */
+  height: 2.5rem;
   padding: 0.4rem 0.5rem;
   border: 1px solid var(--border);
   border-bottom-width: 2px;

@@ -79,3 +79,13 @@ test('the docs page shows a sticky table of contents on a wide screen, and a bad
   await expect(contents).toBeVisible();
   await expect(contents).toHaveCSS('position', 'sticky');
 });
+
+test('the Earnings input is as tall as the dropdowns beside it in Part I', async ({ page }) => {
+  await page.goto('');
+  const heights = await page
+    .locator('.field-grid--settings')
+    .locator('select, input:not([type="checkbox"])')
+    .evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThanOrEqual(3);
+  expect(new Set(heights.map((height) => Math.round(height))).size).toBe(1);
+});
