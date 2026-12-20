@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import './theme/tokens.css';
-@import './theme/form.css';
-@import './theme/stamp.css';
-@import './theme/ledger.css';
-@import './theme/docs.css';
+@import 'ledger-theme/theme.css';
+@import './theme/form.css' layer(components);
+@import './theme/stamp.css' layer(components);
+@import './theme/ledger.css' layer(components);
+@import './theme/docs.css' layer(components);

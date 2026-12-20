@@ -8,7 +8,7 @@ import { FEDERAL_RATES, type PersonalInputs } from '../state/personal.ts';
 import type { YouResult } from '../state/you.ts';
 import { Field, FieldGroup } from './Field.tsx';
 import { NumberInput } from './NumberInput.tsx';
-import { PartHeader } from './PartHeader.tsx';
+import { PartHeader } from 'ledger-theme';
 
 interface PartVProps {
   personal: PersonalInputs;
@@ -82,7 +82,25 @@ function AgainstPlan({ you }: { you: YouResult }) {
   );
 }
 
-function RefundTax({ personal, you }: { personal: PersonalInputs; you: YouResult }) {
+const NO_VALUE = '—';
+
+function refundTaxFor(personal: PersonalInputs, you: YouResult) {
+  if (you.kind === 'nhce' || you.analysis.status !== 'fail') return null;
+  const earnings = you.refundWithEarningsEach - you.refundEach;
+  return {
+    earnings,
+    tax: illustrateRefundTax({
+      contribution: you.refundEach,
+      earnings,
+      rothShare: personal.yourRothShare / 100,
+      federalRate: personal.yourFedRate / 100,
+      stateRate: personal.yourStateRate / 100,
+      stateTaxedDeferral: personal.yourStateTaxedDeferral,
+    }),
+  };
+}
+
+function RefundSummary({ personal, you }: { personal: PersonalInputs; you: YouResult }) {
   if (you.kind === 'nhce') {
     const { nhceAdpWithout: without, nhceAdpWith: withYou } = you;
     return (
@@ -97,7 +115,8 @@ function RefundTax({ personal, you }: { personal: PersonalInputs; you: YouResult
       </>
     );
   }
-  if (you.analysis.status !== 'fail') {
+  const refund = refundTaxFor(personal, you);
+  if (!refund) {
     return (
       <>
         <h3>Your refund</h3>
@@ -105,21 +124,12 @@ function RefundTax({ personal, you }: { personal: PersonalInputs; you: YouResult
       </>
     );
   }
-  const earnings = you.refundWithEarningsEach - you.refundEach;
-  const tax = illustrateRefundTax({
-    contribution: you.refundEach,
-    earnings,
-    rothShare: personal.yourRothShare / 100,
-    federalRate: personal.yourFedRate / 100,
-    stateRate: personal.yourStateRate / 100,
-    stateTaxedDeferral: personal.yourStateTaxedDeferral,
-  });
   return (
     <>
       <h3>Your estimated refund</h3>
       <p>
         Your share of the refund is <strong>{formatDollars(you.refundEach)}</strong>
-        {earnings !== 0 && <>, or {formatDollars(you.refundWithEarningsEach)} with earnings</>}.{' '}
+        {refund.earnings !== 0 && <>, or {formatDollars(you.refundWithEarningsEach)} with earnings</>}.{' '}
         {you.retainedAsCatchUp > 0 && (
           <>
             You keep {formatDollars(you.retainedAsCatchUp)} in the plan as catch-up.{' '}
@@ -127,33 +137,37 @@ function RefundTax({ personal, you }: { personal: PersonalInputs; you: YouResult
           </>
         )}
       </p>
+    </>
+  );
+}
+
+/** Without a refund the same table shows dashes, inert, so the two halves of Part V keep their height. */
+function TaxIllustration({ personal, you }: { personal: PersonalInputs; you: YouResult }) {
+  const tax = refundTaxFor(personal, you)?.tax ?? null;
+  const show = (amount: number | undefined) => (tax && amount !== undefined ? formatDollars(amount) : NO_VALUE);
+  const rows: [string, number | undefined][] = [
+    ['Gross refund', tax?.gross],
+    ['Taxable part, federal', tax?.federalTaxable],
+    ['Federal tax at your rate', tax?.federalTax],
+    ['Typical federal withholding', tax?.typicalWithholding],
+    ['State tax', tax?.stateTax],
+    ['Net after tax', tax?.net],
+  ];
+  return (
+    <div
+      className={tax ? 'result-split__half' : 'result-split__half result-split__half--empty'}
+      aria-hidden={tax ? undefined : true}
+      inert={!tax}
+    >
       <h3>Tax illustration</h3>
       <table className="plain-table">
         <tbody>
-          <tr>
-            <th scope="row">Gross refund</th>
-            <td className="num">{formatDollars(tax.gross)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Taxable part, federal</th>
-            <td className="num">{formatDollars(tax.federalTaxable)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Federal tax at your rate</th>
-            <td className="num">{formatDollars(tax.federalTax)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Typical federal withholding</th>
-            <td className="num">{formatDollars(tax.typicalWithholding)}</td>
-          </tr>
-          <tr>
-            <th scope="row">State tax</th>
-            <td className="num">{formatDollars(tax.stateTax)}</td>
-          </tr>
-          <tr>
-            <th scope="row">Net after tax</th>
-            <td className="num">{formatDollars(tax.net)}</td>
-          </tr>
+          {rows.map(([label, amount]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td className="num">{show(amount)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <p className="field__hint">
@@ -161,7 +175,7 @@ function RefundTax({ personal, you }: { personal: PersonalInputs; you: YouResult
         apply. The withholding line is what a payer typically withholds, unless you elect out.{' '}
         <a href={docsHref('refund-tax')}>More →</a>
       </p>
-    </>
+    </div>
   );
 }
 
@@ -348,12 +362,17 @@ export function PartV({ personal, you, onChange, onClear }: PartVProps) {
                 The worksheet above leaves you out. This section adds you to the same workforce.
               </p>
             )}
-            <div aria-live="polite">
-              <Status you={you} />
+            <div className="result-split">
+              <div className="result-split__half">
+                <div aria-live="polite">
+                  <Status you={you} />
+                </div>
+                <Adr you={you} />
+                <AgainstPlan you={you} />
+                <RefundSummary personal={personal} you={you} />
+              </div>
+              <TaxIllustration personal={personal} you={you} />
             </div>
-            <Adr you={you} />
-            <AgainstPlan you={you} />
-            <RefundTax personal={personal} you={you} />
             <p className="field__hint">
               Your status uses last year's pay, so a raise this year changes your status next year.
             </p>

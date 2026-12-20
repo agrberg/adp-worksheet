@@ -1,9 +1,10 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { contrastRatio, parseTokens } from 'ledger-theme/contrast';
 import { describe, expect, test } from 'vitest';
-import { contrastRatio, parseTokens } from './contrast.ts';
 
-const css = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
+const css = readFileSync(createRequire(import.meta.url).resolve('ledger-theme/tokens.css'), 'utf8');
 const light = parseTokens(css.slice(css.indexOf(':root {'), css.indexOf(":root[data-theme='dark']")));
 const dark = parseTokens(css.slice(css.indexOf(":root[data-theme='dark']"), css.indexOf('@media')));
 const darkFromSystem = parseTokens(css.slice(css.indexOf('@media'), css.indexOf('@theme')));

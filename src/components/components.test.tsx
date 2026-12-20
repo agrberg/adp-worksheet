@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { THEME_KEY } from 'ledger-theme';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';
@@ -8,7 +8,6 @@ import { ResultStamp } from './ResultStamp.tsx';
 import { topPaidReadout } from './partIText.ts';
 import { SiteHeader } from './SiteHeader.tsx';
 import { fieldById } from '../help/fields.ts';
-import { readStoredTheme, storeTheme, THEME_KEY } from '../theme/preference.ts';
 
 test('a field shows its label, its hint, and a link to its docs section', () => {
   render(<Field id="planYear">{(control) => <input {...control} />}</Field>);
@@ -83,29 +82,6 @@ describe('the theme toggle', () => {
     render(<SiteHeader />);
     expect(toggle(/^light mode$/i)).toBeInTheDocument();
   });
-
-  test('ignores a saved value that is not a theme', () => {
-    window.localStorage.setItem(THEME_KEY, 'purple');
-    expect(readStoredTheme()).toBeNull();
-  });
-
-  test('still switches when storage throws', () => {
-    expect(() =>
-      storeTheme('dark', {
-        setItem: () => {
-          throw new Error('blocked');
-        },
-      }),
-    ).not.toThrow();
-  });
-
-  test.each(['index.html', 'docs.html'])(
-    '%s loads the early theme script, and the script reads the same key',
-    (page) => {
-      expect(readFileSync(page, 'utf8')).toContain('<script src="/theme-init.js"></script>');
-      expect(readFileSync('public/theme-init.js', 'utf8')).toContain(`'${THEME_KEY}'`);
-    },
-  );
 });
 
 describe('the top-paid readout', () => {

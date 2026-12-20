@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CalculatorApp } from './CalculatorApp.tsx';
@@ -321,6 +321,58 @@ describe('storage and links', () => {
     expect(screen.getByLabelText('Load an example')).toHaveValue(PRESETS[0].id);
   });
 
+  test('a share link button says Copied in place, announces it, and leaves the other button alone', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    render(<CalculatorApp />);
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Copy share link' }));
+
+    expect(await screen.findByRole('button', { name: 'Copied' })).toHaveAttribute('data-copied', 'true');
+    expect(screen.getByRole('button', { name: 'Copy link without Part V' })).not.toHaveAttribute('data-copied');
+    expect(screen.getByRole('button', { name: 'Copied' })).not.toHaveAttribute('aria-pressed');
+    expect(within(document.querySelector('.share') as HTMLElement).getByRole('status')).toHaveTextContent(
+      'Link copied',
+    );
+    expect(writeText).toHaveBeenCalledOnce();
+    expect(screen.queryByLabelText('Share link')).toBeNull();
+  });
+
+  test('Copied turns back into the original label after two seconds', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: () => Promise.resolve() },
+      });
+      render(<CalculatorApp />);
+      await userEvent.click(screen.getByRole('button', { name: 'Copy share link' }));
+      expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(1900));
+      expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(200));
+      expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Copy share link' })).toBeInTheDocument();
+      expect(within(document.querySelector('.share') as HTMLElement).getByRole('status')).toBeEmptyDOMElement();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('a blocked clipboard never says Copied', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
+    });
+    render(<CalculatorApp />);
+    await userEvent.click(screen.getByRole('button', { name: 'Copy share link' }));
+    await screen.findByLabelText('Share link');
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+  });
+
   test('the share link button asks for the link when the clipboard is blocked', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -370,6 +422,22 @@ describe('Part V', () => {
     expect(screen.queryByRole('heading', { name: 'Your estimated refund' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Tax illustration' })).not.toBeInTheDocument();
     expect(screen.getByText(/Refunds go only to HCEs; your deferrals help the plan pass\./)).toBeInTheDocument();
+  });
+
+  test('without a refund the tax illustration keeps its place as dashes that nothing can focus or read', async () => {
+    render(<CalculatorApp />);
+    await choosePreset('low-participation');
+    await typeInto('Your pay', '250000');
+    await typeInto('Your deferral', '9');
+    const half = () => document.querySelector('.result-split__half--empty');
+    expect(half()).toBeNull();
+
+    await typeInto('Your pay', '40000');
+    expect(half()).not.toBeNull();
+    expect(half()).toHaveAttribute('aria-hidden', 'true');
+    expect(half()).toHaveAttribute('inert');
+    expect(half()?.querySelectorAll('td')).toHaveLength(6);
+    expect([...half()!.querySelectorAll('td')].every((cell) => cell.textContent === '—')).toBe(true);
   });
 
   test('the tax illustration reads the Roth share and the tax rates as percents', async () => {
