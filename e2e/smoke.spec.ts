@@ -129,8 +129,11 @@ test('the status and the tax illustration sit side by side, and the page does no
   expect(withoutRefund.tax.height).toBe(withRefund.tax.height);
 
   await page.setViewportSize({ width: 600, height: 900 });
-  const stacked = { status: await pageBox(status), tax: await pageBox(tax) };
-  expect(stacked.tax.y).toBeGreaterThanOrEqual(stacked.status.y + stacked.status.height);
+  // One evaluation reads both boxes at the same scroll position, since the resize can move the page between two reads.
+  const gap = (await page.evaluate(
+    `(() => { const [a, b] = document.querySelectorAll('.result-split__half'); return b.getBoundingClientRect().top - a.getBoundingClientRect().bottom; })()`,
+  )) as number;
+  expect(gap).toBeGreaterThanOrEqual(0);
 });
 
 for (const pageName of ['', 'docs.html']) {

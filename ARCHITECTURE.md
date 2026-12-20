@@ -26,8 +26,13 @@ The site has two pages built from one Vite project. Both pages share the theme a
 
 ## Theme
 
-`src/theme/tokens.css` sets the colors as CSS variables for a light and a dark theme. `src/theme/contrast.test.ts` checks the WCAG contrast of each pair of tokens.
+The look is shared with the other tax sites through [`ledger-theme`](https://github.com/agrberg/ledger-theme), a git dependency pinned to a release tag.
+
+- The package supplies the color tokens for the light and dark themes, the base element rules, buttons, popovers, dialog, result stamp and documentation styles. It also supplies `PartHeader`, `CopyButton`, `SiteHeader`, `ThemeToggle` and `ResultStamp` components, and the script that applies a saved theme before the first paint.
+- `src/theme/*.css` holds only what is specific to this app: the form grid, the workforce table, the preset menu, the worksheet lines and the charts. `src/index.css` loads these files into the `components` layer, so they cascade against the package's rules by specificity.
+- `src/components/ResultStamp.tsx` maps a plan status to the package's stamp. `Field` and `LineRow` stay local because they read the field registry and carry the `data-field` and `data-line` hooks.
+- `src/theme/contrast.test.ts` reads the package's tokens and checks the WCAG contrast of each pair.
 
 ## Build
 
-The build adds a Content Security Policy meta tag with a Vite plugin. The tag is absent in the dev server. The base path is `/adp-worksheet/`.
+Vite plugins add two things. One adds a Content Security Policy meta tag, which the dev server does not get. The `ledgerTheme()` plugin from the package serves the early theme script as an external script in `<head>`, which keeps the policy free of inline scripts. The base path is `/adp-worksheet/`.
