@@ -12,6 +12,7 @@ Education, not tax or legal advice. Not an IRS form. All figures in the examples
 - The site makes no network request after it loads. The build adds a Content Security Policy that blocks outside requests.
 - The plan settings go in the share link and in `localStorage`. Your personal inputs in Part V stay in `localStorage`. The share link holds them, so you can fill in the Form for someone else. The link without Part V leaves them out.
 - Choose "Clear my data" to remove both.
+- The light or dark theme choice is also kept in `localStorage`. "Clear my data" leaves it.
 
 ## Develop
 

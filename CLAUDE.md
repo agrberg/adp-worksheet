@@ -35,6 +35,7 @@ Before you finish a change, run `format:check`, `lint`, `test`, and `build`. CI 
 
 - `src/engine/` must not import React or touch the DOM. It takes inputs and returns results.
 - Add a calculator field: add an entry to the field registry and a docs anchor. A test fails otherwise.
+- Shared styles and components come from `ledger-theme`. Change them in that repo, tag a release, and bump the tag in `package.json`. Keep here only what is specific to this app.
 - Add a tax year: follow `src/engine/years/README.md` and cite the IRS notice.
 - The Content Security Policy tag is added at build time only, so it does not block the dev server.
 - No runtime network request, analytics, or CDN font. Personal inputs stay in `localStorage`. They go into a share link only through the copy button that includes Part V. The other button leaves them out.
