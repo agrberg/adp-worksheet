@@ -1,0 +1,245 @@
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--note);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.site-header a {
+  text-decoration: none;
+}
+
+::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.part-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 2rem 0 1rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.part-header__label {
+  font-family: var(--font-chrome);
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+
+.part-header__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.field:has(> input[type='checkbox']) {
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.field:has(> input[type='checkbox']) > input[type='checkbox'] {
+  grid-row: 1;
+  grid-column: 1;
+  margin: 0;
+}
+
+.field:has(> input[type='checkbox']) > .field__label {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.field:has(> input[type='checkbox']) > .field__hint,
+.field:has(> input[type='checkbox']) > .field__error {
+  grid-column: 1 / -1;
+}
+
+.field-readout {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--note);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+}
+
+.field-part {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.6rem;
+}
+
+.check-row__box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.check-row__box > input[type='checkbox'] {
+  margin: 0;
+}
+
+.field__label {
+  font-family: var(--font-chrome);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field__input,
+.field input:not([type='checkbox']),
+.field select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input:disabled {
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.field__hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.field__link {
+  white-space: nowrap;
+  margin-left: 0.5rem;
+  font-family: var(--font-chrome);
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+.field__error {
+  margin: 0;
+  color: var(--fail);
+  font-family: var(--font-chrome);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.line-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.line-row__number {
+  padding: 0.15rem 0;
+  border: 1px solid var(--border);
+  background: var(--paper-raised);
+  font-family: var(--font-figures);
+  text-align: center;
+}
+
+.line-row__value {
+  min-width: 7rem;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 2px solid var(--border);
+  background: var(--paper-raised);
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.site-header {
+  padding: 1rem 1.5rem 0.5rem;
+  border-bottom: 4px double var(--ink);
+}
+
+.site-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-header__wordmark {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.site-header__subtitle {
+  margin: 0;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-family: var(--font-chrome);
+  font-size: 0.9rem;
+}
+
+.site-header__toggle {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-footer {
+  margin-top: 3rem;
+  padding: 1rem 1.5rem 2rem;
+  border-top: 4px double var(--ink);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}

@@ -23,3 +23,59 @@ for (const pageName of ['', 'docs.html']) {
     expect([...origins]).toEqual([new URL(page.url()).origin]);
   });
 }
+
+test('a failing preset shows FAILS, a field link opens its instructions at the real base path, and Part V shows a status', async ({
+  page,
+}) => {
+  await page.goto('');
+  await page.getByLabel('Load an example').selectOption({ label: 'Low participation, no match' });
+  await expect(page.getByRole('status').filter({ hasText: 'FAILS' })).toBeVisible();
+
+  const link = page.getByRole('link', { name: /More →/ }).first();
+  const href = await link.getAttribute('href');
+  expect(href).toMatch(/^\/adp-worksheet\/docs\.html#[a-z0-9-]+$/);
+
+  await link.click();
+  await expect(page).toHaveURL(/\/adp-worksheet\/docs\.html#[a-z0-9-]+$/);
+  const anchor = new URL(page.url()).hash.slice(1);
+  await expect(page.locator(`[id="${anchor}"]`)).toBeInViewport();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/adp-worksheet\/(index\.html)?(#.*)?$/);
+
+  await page.getByLabel('Your pay', { exact: true }).fill('120000');
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: /HCE|NHCE/ })).toBeVisible();
+  expect(page.url()).not.toContain('120000');
+});
+
+test('the keyboard reaches every control with a visible focus ring, and Escape closes a help popover', async ({
+  page,
+}) => {
+  await page.goto('');
+  await page.getByRole('heading', { level: 1 }).waitFor();
+
+  for (let step = 0; step < 40; step++) {
+    await page.keyboard.press('Tab');
+    const focused = page.locator(':focus');
+    if ((await focused.count()) === 0) continue;
+    await expect(focused, `tab stop ${step + 1}`).not.toHaveCSS('outline-style', 'none');
+  }
+
+  const trigger = page.locator('thead .help-term').first();
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test('the docs page shows a sticky table of contents on a wide screen, and a bad hash does not blank the page', async ({
+  page,
+}) => {
+  await page.goto('docs.html#%');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const contents = page.getByRole('navigation', { name: 'Contents' });
+  await expect(contents).toBeVisible();
+  await expect(contents).toHaveCSS('position', 'sticky');
+});
