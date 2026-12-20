@@ -1,10 +1,11 @@
+import { ResultStamp as LedgerResultStamp } from 'ledger-theme';
 import type { PlanStatus } from '../engine/index.ts';
 
-const STAMP: Record<PlanStatus, { word: string; icon: string }> = {
-  pass: { word: 'PASSES', icon: '✓' },
-  'deemed-pass': { word: 'PASSES', icon: '✓' },
-  fail: { word: 'FAILS', icon: '✗' },
-  exempt: { word: 'EXEMPT', icon: '−' },
+const STAMP: Record<PlanStatus, { tone: 'pass' | 'fail' | 'note'; word: string; icon: string }> = {
+  pass: { tone: 'pass', word: 'PASSES', icon: '✓' },
+  'deemed-pass': { tone: 'pass', word: 'PASSES', icon: '✓' },
+  fail: { tone: 'fail', word: 'FAILS', icon: '✗' },
+  exempt: { tone: 'note', word: 'EXEMPT', icon: '−' },
 };
 
 interface ResultStampProps {
@@ -14,14 +15,5 @@ interface ResultStampProps {
 }
 
 export function ResultStamp({ status, margin }: ResultStampProps) {
-  const { word, icon } = STAMP[status];
-  return (
-    <div role="status" className={`stamp stamp--${status}`}>
-      <span aria-hidden="true" className="stamp__icon">
-        {icon}
-      </span>
-      {word}
-      {margin && <span className="stamp__margin">{margin}</span>}
-    </div>
-  );
+  return <LedgerResultStamp {...STAMP[status]} margin={margin} />;
 }

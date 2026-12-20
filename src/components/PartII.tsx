@@ -9,7 +9,7 @@ import type { InputMode, PlanInputs } from '../state/types.ts';
 import { CohortTable } from './CohortTable.tsx';
 import { Field } from './Field.tsx';
 import { NumberInput } from './NumberInput.tsx';
-import { PartHeader } from './PartHeader.tsx';
+import { CopyButton, PartHeader } from 'ledger-theme';
 
 interface PartIIProps {
   inputs: PlanInputs;
@@ -24,24 +24,6 @@ function shareUrl(inputs: PlanInputs, personal?: PersonalInputs): string {
 }
 
 const COPIED_RESET_MS = 2000;
-
-interface CopyButtonProps {
-  label: string;
-  copied: boolean;
-  onClick: () => void;
-}
-
-/** The hidden copy of the idle label keeps the button as wide as it started, so Copied does not shift its neighbors. */
-function CopyButton({ label, copied, onClick }: CopyButtonProps) {
-  return (
-    <button type="button" className="button button--copy" data-copied={copied || undefined} onClick={onClick}>
-      <span aria-hidden="true" className="button__sizer">
-        {label}
-      </span>
-      <span>{copied ? 'Copied' : label}</span>
-    </button>
-  );
-}
 
 export function PartII({ inputs, personal, statuses, onChange, onReplace }: PartIIProps) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');

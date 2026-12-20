@@ -5,7 +5,7 @@ import { docsHref } from '../help/links.ts';
 import { refundByCohort } from '../state/toPeople.ts';
 import type { PlanInputs } from '../state/types.ts';
 import type { CalcView } from '../state/view.ts';
-import { PartHeader } from './PartHeader.tsx';
+import { PartHeader } from 'ledger-theme';
 import { SAFE_HARBOR_LABELS } from './partIText.ts';
 
 function Refund({ view, inputs }: { view: CalcView; inputs: PlanInputs }) {

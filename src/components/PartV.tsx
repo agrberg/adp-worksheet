@@ -8,7 +8,7 @@ import { FEDERAL_RATES, type PersonalInputs } from '../state/personal.ts';
 import type { YouResult } from '../state/you.ts';
 import { Field, FieldGroup } from './Field.tsx';
 import { NumberInput } from './NumberInput.tsx';
-import { PartHeader } from './PartHeader.tsx';
+import { PartHeader } from 'ledger-theme';
 
 interface PartVProps {
   personal: PersonalInputs;

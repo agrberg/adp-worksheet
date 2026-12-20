@@ -2,7 +2,7 @@ import { PLAN_YEARS, type PlanYear, type TopPaidSummary } from '../engine/index.
 import type { PlanInputs } from '../state/types.ts';
 import { Field } from './Field.tsx';
 import { NumberInput } from './NumberInput.tsx';
-import { PartHeader } from './PartHeader.tsx';
+import { PartHeader } from 'ledger-theme';
 import { SAFE_HARBOR_LABELS, topPaidReadout } from './partIText.ts';
 
 interface PartIProps {
