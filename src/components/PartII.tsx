@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { PRESETS } from '../presets/index.ts';
 import { withPlanYear } from '../state/deferralDefault.ts';
@@ -23,9 +23,35 @@ function shareUrl(inputs: PlanInputs, personal?: PersonalInputs): string {
   return `${window.location.origin}${window.location.pathname}#${encodePlanInputs(inputs, personal)}`;
 }
 
+const COPIED_RESET_MS = 2000;
+
+interface CopyButtonProps {
+  label: string;
+  copied: boolean;
+  onClick: () => void;
+}
+
+/** The hidden copy of the idle label keeps the button as wide as it started, so Copied does not shift its neighbors. */
+function CopyButton({ label, copied, onClick }: CopyButtonProps) {
+  return (
+    <button type="button" className="button button--copy" data-copied={copied || undefined} onClick={onClick}>
+      <span aria-hidden="true" className="button__sizer">
+        {label}
+      </span>
+      <span>{copied ? 'Copied' : label}</span>
+    </button>
+  );
+}
+
 export function PartII({ inputs, personal, statuses, onChange, onReplace }: PartIIProps) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const [copiedWithPartV, setCopiedWithPartV] = useState(true);
   const [copiedLink, setCopiedLink] = useState('');
+  useEffect(() => {
+    if (copyState !== 'copied') return;
+    const timer = window.setTimeout(() => setCopyState('idle'), COPIED_RESET_MS);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
   const activePreset = PRESETS.find(
     (preset) => JSON.stringify(withPlanYear(preset.inputs, inputs.planYear)) === JSON.stringify(inputs),
   );
@@ -33,6 +59,7 @@ export function PartII({ inputs, personal, statuses, onChange, onReplace }: Part
   const copy = async (withPartV: boolean) => {
     const link = shareUrl(inputs, withPartV ? personal : undefined);
     setCopiedLink(link);
+    setCopiedWithPartV(withPartV);
     setCopyState('idle');
     try {
       await navigator.clipboard.writeText(link);
@@ -109,13 +136,17 @@ export function PartII({ inputs, personal, statuses, onChange, onReplace }: Part
       </Tabs.Root>
 
       <div className="share">
-        <button type="button" className="button" onClick={() => copy(true)}>
-          Copy share link
-        </button>
-        <button type="button" className="button" onClick={() => copy(false)}>
-          Copy link without Part V
-        </button>
-        <span role="status">
+        <CopyButton
+          label="Copy share link"
+          copied={copyState === 'copied' && copiedWithPartV}
+          onClick={() => copy(true)}
+        />
+        <CopyButton
+          label="Copy link without Part V"
+          copied={copyState === 'copied' && !copiedWithPartV}
+          onClick={() => copy(false)}
+        />
+        <span role="status" className={copyState === 'manual' ? undefined : 'sr-only'}>
           {copyState === 'copied'
             ? 'Link copied.'
             : copyState === 'manual'
