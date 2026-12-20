@@ -1,6 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+// The result stamp fades in over 180ms, and axe samples contrast mid-fade; reduced motion scans the settled state.
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
 for (const pageName of ['', 'docs.html']) {
   test(
     `${pageName || 'index.html'} has no automatically detectable accessibility violations`,
