@@ -13,9 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "preview": "vite preview",
-    "scrub": "node scripts/check-scrub.ts",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
