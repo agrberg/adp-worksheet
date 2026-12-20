@@ -511,3 +511,20 @@ section h3 {
     font-size: 1.4rem;
   }
 }
+
+.result-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 2rem;
+}
+
+.result-split__half--empty {
+  color: var(--ink-muted);
+}
+
+@media (max-width: 800px) {
+  .result-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

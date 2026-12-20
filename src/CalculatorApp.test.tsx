@@ -424,6 +424,22 @@ describe('Part V', () => {
     expect(screen.getByText(/Refunds go only to HCEs; your deferrals help the plan pass\./)).toBeInTheDocument();
   });
 
+  test('without a refund the tax illustration keeps its place as dashes that nothing can focus or read', async () => {
+    render(<CalculatorApp />);
+    await choosePreset('low-participation');
+    await typeInto('Your pay', '250000');
+    await typeInto('Your deferral', '9');
+    const half = () => document.querySelector('.result-split__half--empty');
+    expect(half()).toBeNull();
+
+    await typeInto('Your pay', '40000');
+    expect(half()).not.toBeNull();
+    expect(half()).toHaveAttribute('aria-hidden', 'true');
+    expect(half()).toHaveAttribute('inert');
+    expect(half()?.querySelectorAll('td')).toHaveLength(6);
+    expect([...half()!.querySelectorAll('td')].every((cell) => cell.textContent === '—')).toBe(true);
+  });
+
   test('the tax illustration reads the Roth share and the tax rates as percents', async () => {
     render(<CalculatorApp />);
     await choosePreset('low-participation');

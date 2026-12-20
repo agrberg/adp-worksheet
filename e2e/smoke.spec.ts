@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 for (const pageName of ['', 'docs.html']) {
   test(`${pageName || 'index.html'} loads with a strict content security policy and no outside request`, async ({
@@ -100,4 +100,35 @@ test('choosing an example does not move the tabs, so the page stays put when you
   await page.locator('.cohort-table tbody tr').first().locator('input').nth(1).fill('41');
   await expect(page.locator('.preset-menu .field__hint')).toBeHidden();
   expect((await tabs.boundingBox())?.y).toBe(before);
+});
+
+test('the status and the tax illustration sit side by side, and the page does not change height when the refund goes away', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto('');
+  await page.getByLabel('Load an example').selectOption({ label: 'Low participation, no match' });
+  await page.getByLabel('Your pay', { exact: true }).fill('250000');
+  await page.getByLabel('Your deferral', { exact: true }).fill('24500');
+  await expect(page.getByRole('heading', { name: 'Tax illustration' })).toBeVisible();
+
+  const halves = page.locator('.result-split__half');
+  const pageBox = async (half: Locator) => {
+    const box = (await half.boundingBox())!;
+    const scrollY = (await page.evaluate('window.scrollY')) as number;
+    return { ...box, y: box.y + scrollY };
+  };
+  const [status, tax] = [halves.nth(0), halves.nth(1)];
+  const withRefund = { status: await pageBox(status), tax: await pageBox(tax) };
+  expect(withRefund.tax.y).toBe(withRefund.status.y);
+  expect(withRefund.tax.x).toBeGreaterThan(withRefund.status.x + withRefund.status.width - 1);
+
+  await page.getByLabel('Hired this year?').check();
+  await expect(page.getByRole('heading', { name: 'Tax illustration' })).toHaveCount(0);
+  const withoutRefund = { status: await pageBox(status), tax: await pageBox(tax) };
+  expect(withoutRefund.tax.height).toBe(withRefund.tax.height);
+
+  await page.setViewportSize({ width: 600, height: 900 });
+  const stacked = { status: await pageBox(status), tax: await pageBox(tax) };
+  expect(stacked.tax.y).toBeGreaterThanOrEqual(stacked.status.y + stacked.status.height);
 });
