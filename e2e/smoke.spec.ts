@@ -132,3 +132,21 @@ test('the status and the tax illustration sit side by side, and the page does no
   const stacked = { status: await pageBox(status), tax: await pageBox(tax) };
   expect(stacked.tax.y).toBeGreaterThanOrEqual(stacked.status.y + stacked.status.height);
 });
+
+for (const pageName of ['', 'docs.html']) {
+  test(`${pageName || 'index.html'} applies a saved theme from the toggle's key, and ignores another key`, async ({
+    page,
+  }) => {
+    const theme = () => page.evaluate('document.documentElement.dataset.theme ?? ""');
+    await page.addInitScript(() => localStorage.setItem('adp-worksheet:theme:v1', 'dark'));
+    await page.goto(pageName);
+    expect(await theme()).toBe('');
+
+    const saved = await page.context().newPage();
+    await saved.addInitScript(() => localStorage.setItem('ledger-theme:theme:v1', 'dark'));
+    await saved.goto(pageName);
+    expect(await saved.evaluate('document.documentElement.dataset.theme')).toBe('dark');
+    await saved.getByRole('button', { name: 'Light mode' }).click();
+    expect(await saved.evaluate('localStorage.getItem("ledger-theme:theme:v1")')).toBe('light');
+  });
+}
