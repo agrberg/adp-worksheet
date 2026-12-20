@@ -6,7 +6,7 @@ import { refundByCohort } from '../state/toPeople.ts';
 import type { PlanInputs } from '../state/types.ts';
 import type { CalcView } from '../state/view.ts';
 import { PartHeader } from './PartHeader.tsx';
-import { SAFE_HARBOR_LABELS } from './PartI.tsx';
+import { SAFE_HARBOR_LABELS } from './partIText.ts';
 
 function Refund({ view, inputs }: { view: CalcView; inputs: PlanInputs }) {
   if (!view.workforce) {

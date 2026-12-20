@@ -153,18 +153,19 @@ const newCohort = (): Cohort => ({
 export function CohortTable({ planYear, cohorts, statuses, onChange }: CohortTableProps) {
   const root = useRef<HTMLDivElement>(null);
   const stacked = useStackedCards();
-  const [focusAfterRemove, setFocusAfterRemove] = useState<number | null>(null);
+  const focusAfterRemove = useRef<number | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
-    if (focusAfterRemove === null) return;
+    const index = focusAfterRemove.current;
+    if (index === null) return;
+    focusAfterRemove.current = null;
     const buttons = root.current?.querySelectorAll<HTMLButtonElement>('button[data-remove]') ?? [];
     const target =
-      buttons[Math.min(focusAfterRemove, buttons.length - 1)] ??
+      buttons[Math.min(index, buttons.length - 1)] ??
       root.current?.querySelector<HTMLButtonElement>('button[data-add]');
     target?.focus();
-    setFocusAfterRemove(null);
-  }, [cohorts, focusAfterRemove]);
+  }, [cohorts]);
 
   const update = (index: number, patch: Partial<Cohort>) =>
     onChange(
@@ -304,7 +305,7 @@ export function CohortTable({ planYear, cohorts, statuses, onChange }: CohortTab
                       aria-label={`Remove ${name}`}
                       data-remove
                       onClick={() => {
-                        setFocusAfterRemove(index);
+                        focusAfterRemove.current = index;
                         setAnnouncement(`Removed ${name}.`);
                         onChange(cohorts.filter((_, position) => position !== index));
                       }}
