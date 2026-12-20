@@ -43,5 +43,5 @@ Before you finish a change, run `format:check`, `lint`, `test`, and `build`. CI 
 
 - TypeScript imports use the `.ts` and `.tsx` extension.
 - Prettier: single quotes, 120 columns. Node version is in `.tool-versions`.
-- Use git worktrees under `.claude/worktrees/` (gitignored) for all work after the scaffold commit.
+- Use a git worktree under `.claude/worktrees/` (gitignored) for changes. Keep one at a time: reuse it for follow-up changes to the same pull request, and remove it when the pull request merges, so stale ones do not pile up.
 - Comments explain a reason, not an action.
