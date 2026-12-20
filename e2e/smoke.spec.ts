@@ -89,3 +89,15 @@ test('the Earnings input is as tall as the dropdowns beside it in Part I', async
   expect(heights.length).toBeGreaterThanOrEqual(3);
   expect(new Set(heights.map((height) => Math.round(height))).size).toBe(1);
 });
+
+test('choosing an example does not move the tabs, so the page stays put when you edit', async ({ page }) => {
+  await page.goto('');
+  const tabs = page.getByRole('tablist');
+  const before = (await tabs.boundingBox())?.y;
+  await page.getByLabel('Load an example').selectOption({ label: 'Low participation, no match' });
+  await expect(page.locator('.preset-menu .field__hint')).toBeVisible();
+  expect((await tabs.boundingBox())?.y).toBe(before);
+  await page.locator('.cohort-table tbody tr').first().locator('input').nth(1).fill('41');
+  await expect(page.locator('.preset-menu .field__hint')).toBeHidden();
+  expect((await tabs.boundingBox())?.y).toBe(before);
+});

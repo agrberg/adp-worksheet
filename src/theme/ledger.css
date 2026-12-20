@@ -83,8 +83,19 @@
 .preset-menu {
   display: grid;
   gap: 0.25rem;
-  max-width: 28rem;
   margin-bottom: 1rem;
+}
+
+/* The hint sits beside the select, so choosing or leaving an example does not change the height of the form. */
+.preset-menu__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.preset-menu__row select {
+  width: 28rem;
 }
 
 .preset-menu select,

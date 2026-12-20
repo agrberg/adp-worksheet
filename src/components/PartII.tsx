@@ -76,22 +76,24 @@ export function PartII({ inputs, personal, statuses, onChange, onReplace }: Part
         <label htmlFor="preset-select" className="field__label">
           Load an example
         </label>
-        <select
-          id="preset-select"
-          value={activePreset?.id ?? ''}
-          onChange={(event) => {
-            const preset = PRESETS.find((candidate) => candidate.id === event.target.value);
-            if (preset) onReplace(withPlanYear(preset.inputs, inputs.planYear));
-          }}
-        >
-          <option value="">Your own numbers</option>
-          {PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.title}
-            </option>
-          ))}
-        </select>
-        {activePreset && <p className="field__hint">{activePreset.lesson}</p>}
+        <div className="preset-menu__row">
+          <select
+            id="preset-select"
+            value={activePreset?.id ?? ''}
+            onChange={(event) => {
+              const preset = PRESETS.find((candidate) => candidate.id === event.target.value);
+              if (preset) onReplace(withPlanYear(preset.inputs, inputs.planYear));
+            }}
+          >
+            <option value="">Your own numbers</option>
+            {PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.title}
+              </option>
+            ))}
+          </select>
+          {activePreset && <p className="field__hint">{activePreset.lesson}</p>}
+        </div>
       </div>
 
       <Tabs.Root value={inputs.mode} onValueChange={(mode) => onChange({ mode: mode as InputMode })}>
