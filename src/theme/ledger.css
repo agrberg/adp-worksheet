@@ -214,10 +214,10 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--note);
+  color: inherit;
   font: inherit;
   text-align: left;
-  text-decoration: underline dashed;
+  text-decoration: underline dashed var(--ink-muted);
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
