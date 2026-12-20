@@ -26,6 +26,7 @@ npm run format         # prettier --write
 npm run format:check
 npm run build          # tsc -b, then vite build
 npm run e2e            # Playwright smoke test of the built site in Chromium
+npm run e2e:a11y       # axe accessibility scan of the built site; CI reports it without blocking
 ```
 
 Before you finish a change, run `format:check`, `lint`, `test`, and `build`. CI runs the same four plus `e2e`.
