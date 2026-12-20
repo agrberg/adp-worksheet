@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { Field } from './Field.tsx';
 import { LineRow } from './LineRow.tsx';
 import { ResultStamp } from './ResultStamp.tsx';
-import { topPaidReadout } from './PartI.tsx';
+import { topPaidReadout } from './partIText.ts';
 import { SiteHeader } from './SiteHeader.tsx';
 import { fieldById } from '../help/fields.ts';
 import { readStoredTheme, storeTheme, THEME_KEY } from '../theme/preference.ts';

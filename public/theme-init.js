@@ -2,6 +2,6 @@
 try {
   var savedTheme = localStorage.getItem('adp-worksheet:theme:v1');
   if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
-} catch (error) {
+} catch {
   // Storage is blocked, so the page follows the system theme.
 }

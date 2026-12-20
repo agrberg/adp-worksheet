@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type InputHTMLAttributes } from 'react';
+import { useId, useState, type InputHTMLAttributes } from 'react';
 
 interface NumberInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> {
   value: number | null;
@@ -22,11 +22,13 @@ export function NumberInput({ value, onValue, allowBlank = false, onBlur, ...res
     return Number.isFinite(number) ? number : undefined;
   };
 
-  useEffect(() => {
-    setText((current) => (parse(current) === value ? current : show(value)));
-    // `parse` only depends on `allowBlank`.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, allowBlank]);
+  // Re-sync the box when the value or the blank rule changes from outside, but keep what the person typed if it already
+  // reads as that value. Adjusting state during render avoids an extra committed render with stale text.
+  const [synced, setSynced] = useState({ value, allowBlank });
+  if (synced.value !== value || synced.allowBlank !== allowBlank) {
+    setSynced({ value, allowBlank });
+    if (parse(text) !== value) setText(show(value));
+  }
 
   const invalid = parse(text) === undefined;
   return (

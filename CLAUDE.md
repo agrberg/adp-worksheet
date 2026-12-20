@@ -21,7 +21,7 @@ npm ci
 npm run dev            # dev server, base path /adp-worksheet/
 npm test               # all vitest tests
 npx vitest run scripts/check-scrub.test.ts   # one test file
-npm run lint           # oxlint
+npm run lint           # oxlint; a warning fails like an error
 npm run format         # prettier --write
 npm run format:check
 npm run build          # tsc -b, then vite build
