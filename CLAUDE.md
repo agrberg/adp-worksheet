@@ -19,6 +19,7 @@ A public static site with a 401(k) Actual Deferral Percentage (ADP) test calcula
 npm ci
 npm run dev            # dev server, base path /adp-worksheet/
 npm test               # all vitest tests
+npm run test:coverage  # vitest with a V8 coverage report
 npx vitest run src/CalculatorApp.test.tsx   # one test file
 npm run lint           # oxlint; a warning fails like an error
 npm run format         # prettier --write
