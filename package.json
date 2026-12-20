@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "ledger-theme": "git+https://github.com/agrberg/ledger-theme.git#v1.1.0",
+    "ledger-theme": "git+https://github.com/agrberg/ledger-theme.git#v1.1.1",
     "radix-ui": "^1.6.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
