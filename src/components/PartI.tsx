@@ -68,11 +68,9 @@ export function PartI({ inputs, topPaid, onChange }: PartIProps) {
             />
           )}
         </Field>
-        {topPaid && (
-          <p className="field-readout" role="status">
-            {topPaidReadout(topPaid)}
-          </p>
-        )}
+        <p className="field-readout field-readout--reserved" role="status">
+          {topPaid ? topPaidReadout(topPaid) : null}
+        </p>
       </div>
     </section>
   );

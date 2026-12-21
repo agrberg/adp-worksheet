@@ -33,6 +33,13 @@ const weight = (group: { weight: number }[]) => group.reduce((sum, row) => sum +
 const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
 describe('normalizePersonalInputs', () => {
+  test('a new hire saved before the field was renamed is still a new hire, and a missing flag is not', () => {
+    expect(normalizePersonalInputs({ yourNewHire: true }).yourNewHire).toBe(true);
+    expect(normalizePersonalInputs({ yourNewHire: true }).yourNewHire).toBe(true);
+    expect(normalizePersonalInputs({ yourNewHire: false }).yourNewHire).toBe(false);
+    expect(normalizePersonalInputs({}).yourNewHire).toBe(false);
+  });
+
   test.each([null, undefined, 7, 'x', []])('returns the defaults for %j', (raw) => {
     expect(normalizePersonalInputs(raw)).toEqual(defaultPersonalInputs());
   });
@@ -170,7 +177,7 @@ describe('evaluateYou', () => {
   });
 
   test('no pay last year makes a high earner an NHCE', () => {
-    const result = evaluateYou(broadMix, me({ yourPay: 300_000, yourNotEmployed: true }))!;
+    const result = evaluateYou(broadMix, me({ yourPay: 300_000, yourNewHire: true }))!;
     expect([result.kind, result.reasons]).toEqual(['nhce', ['no-pay-last-year']]);
   });
 
@@ -226,7 +233,7 @@ describe('the share link with Part V', () => {
     const mine = me({
       yourPay: 123_456,
       yourPriorPay: 98_000,
-      yourNotEmployed: false,
+      yourNewHire: false,
       yourOwner: true,
       yourCatchUpEligible: true,
       yourDeferral: 9_000,

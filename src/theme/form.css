@@ -7,19 +7,13 @@
   gap: 0.25rem;
 }
 
-.check-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.1rem 0.6rem;
+/* The readout keeps its room while empty, so checking Top-paid group election does not push the form down. */
+.field-readout--reserved {
+  min-height: 4.65rem;
+  box-sizing: border-box;
 }
 
-.check-row__box {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.check-row__box > input[type='checkbox'] {
-  margin: 0;
+.field-readout--reserved:empty {
+  border-color: transparent;
+  background: transparent;
 }

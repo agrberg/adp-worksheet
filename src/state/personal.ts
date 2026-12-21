@@ -6,7 +6,7 @@ export interface PersonalInputs {
   yourPay: number;
   /** `null` means the same as `yourPay`. */
   yourPriorPay: number | null;
-  yourNotEmployed: boolean;
+  yourNewHire: boolean;
   yourOwner: boolean;
   yourCatchUpEligible: boolean;
   yourDeferral: number;
@@ -29,7 +29,7 @@ export { YOU_ID };
 export const defaultPersonalInputs = (): PersonalInputs => ({
   yourPay: 0,
   yourPriorPay: null,
-  yourNotEmployed: false,
+  yourNewHire: false,
   yourOwner: false,
   yourCatchUpEligible: false,
   yourDeferral: 0,
@@ -57,7 +57,8 @@ export function normalizePersonalInputs(raw: unknown): PersonalInputs {
   return {
     yourPay: cohort.pay,
     yourPriorPay: cohort.priorYearPay,
-    yourNotEmployed: row.yourNotEmployed === true,
+    // yourNotEmployed is the name stored before the field was reframed as a positive.
+    yourNewHire: row.yourNewHire === true || row.yourNotEmployed === true,
     yourOwner: row.yourOwner === true,
     yourCatchUpEligible: row.yourCatchUpEligible === true,
     yourDeferral: cohort.deferral,
@@ -103,7 +104,7 @@ export function youCohort(personal: PersonalInputs): Cohort {
     headcount: 1,
     pay: personal.yourPay,
     priorYearPay: personal.yourPriorPay,
-    newHire: personal.yourNotEmployed,
+    newHire: personal.yourNewHire,
     owner: personal.yourOwner,
     catchUpEligible: personal.yourCatchUpEligible,
     participation: 100,
