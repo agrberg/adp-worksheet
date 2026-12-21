@@ -28,7 +28,7 @@ The IRS dollar limits of each year come from [`ledger-tax`](https://github.com/a
 
 The look is shared with the other tax sites through [`ledger-kit`](https://github.com/agrberg/ledger-kit), a git dependency pinned to a release tag.
 
-- The package supplies the color tokens for the light and dark themes, the base element rules, buttons, popovers, dialog, result stamp and documentation styles. It also supplies `PartHeader`, `CopyButton`, `SiteHeader`, `ThemeToggle` and `ResultStamp` components, and the script that applies a saved theme before the first paint.
+- The package supplies the color tokens for the light and dark themes, the base element rules, buttons, popovers, dialog, result stamp and documentation styles. It also supplies `PartHeader`, `CopyButton`, `SiteHeader`, `ThemeToggle`, `ResultStamp` and `NumberInput` components, and the script that applies a saved theme before the first paint.
 - `src/theme/*.css` holds only what is specific to this app: the form grid, the workforce table, the preset menu, the worksheet lines and the charts. `src/index.css` loads these files into the `components` layer, so they cascade against the package's rules by specificity.
 - `src/components/ResultStamp.tsx` maps a plan status to the package's stamp. `Field` and `LineRow` stay local because they read the field registry and carry the `data-field` and `data-line` hooks.
 - `src/theme/contrast.test.ts` reads the package's tokens and checks the WCAG contrast of each pair.
