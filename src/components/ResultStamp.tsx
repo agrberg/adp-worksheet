@@ -1,4 +1,4 @@
-import { ResultStamp as LedgerResultStamp } from 'ledger-theme';
+import { ResultStamp as LedgerResultStamp } from 'ledger-kit';
 import type { PlanStatus } from '../engine/index.ts';
 
 const STAMP: Record<PlanStatus, { tone: 'pass' | 'fail' | 'note'; word: string; icon: string }> = {

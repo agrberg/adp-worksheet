@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import 'ledger-theme/theme.css';
+@import 'ledger-kit/theme.css';
 @import './theme/form.css' layer(components);
 @import './theme/stamp.css' layer(components);
 @import './theme/ledger.css' layer(components);

@@ -4,7 +4,7 @@ import { marginSentence, type CalcView } from '../state/view.ts';
 import { BarsChart } from './BarsChart.tsx';
 import { LimitCurveChart } from './LimitCurveChart.tsx';
 import { LineRow } from './LineRow.tsx';
-import { PartHeader } from 'ledger-theme';
+import { PartHeader } from 'ledger-kit';
 import { ResultStamp } from './ResultStamp.tsx';
 
 export function Worksheet({ view }: { view: CalcView }) {

@@ -1,4 +1,4 @@
-import { SiteHeader as LedgerSiteHeader, ThemeToggle } from 'ledger-theme';
+import { SiteHeader as LedgerSiteHeader, ThemeToggle } from 'ledger-kit';
 
 export function SiteHeader({ heading = 'ADP Worksheet' }: { heading?: string }) {
   const base = import.meta.env.BASE_URL;
