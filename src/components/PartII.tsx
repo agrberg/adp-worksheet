@@ -100,6 +100,7 @@ export function PartII({ inputs, personal, statuses, onChange, onReplace }: Part
               {(control) => (
                 <NumberInput
                   decimals={3}
+                  suffix="%"
                   {...control}
                   value={inputs.quickHceAdp}
                   onValue={(value) => onChange({ quickHceAdp: value ?? 0 })}
@@ -110,6 +111,7 @@ export function PartII({ inputs, personal, statuses, onChange, onReplace }: Part
               {(control) => (
                 <NumberInput
                   decimals={3}
+                  suffix="%"
                   {...control}
                   value={inputs.quickNhceAdp}
                   onValue={(value) => onChange({ quickNhceAdp: value ?? 0 })}
