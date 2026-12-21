@@ -752,7 +752,7 @@ describe('Part V layout', () => {
   test('a pair shares one cell with one hint and one link', () => {
     render(<CalculatorApp />);
     for (const [first, second] of [
-      ['yourPriorPay', 'yourNotEmployed'],
+      ['yourPriorPay', 'yourNewHire'],
       ['yourStateRate', 'yourStateTaxedDeferral'],
     ] as const) {
       const cell = partFive().querySelector(`[data-field="${first}"]`)!.parentElement as HTMLElement;

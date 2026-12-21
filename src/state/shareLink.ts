@@ -11,7 +11,7 @@ const COHORT_FIELDS = 8;
 const PERSONAL_KEYS = {
   up: 'yourPay',
   uq: 'yourPriorPay',
-  uh: 'yourNotEmployed',
+  uh: 'yourNewHire',
   uo: 'yourOwner',
   ua: 'yourCatchUpEligible',
   ud: 'yourDeferral',

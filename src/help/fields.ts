@@ -140,14 +140,14 @@ export const FIELDS = [
     id: 'yourPriorPay',
     part: 'V',
     label: "Last year's pay",
-    hint: "Last year's pay determines your HCE status. A new hire has none.",
+    hint: "Last year's pay determines your HCE status. A new hire had no pay last year.",
     anchor: 'hce-lookback',
   },
   {
-    id: 'yourNotEmployed',
+    id: 'yourNewHire',
     part: 'V',
     label: 'New hire?',
-    hint: 'A new hire has no pay last year.',
+    hint: 'A new hire had no pay last year.',
     anchor: 'new-hires',
   },
   {

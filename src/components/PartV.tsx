@@ -180,7 +180,7 @@ function TaxIllustration({ personal, you }: { personal: PersonalInputs; you: You
 
 type OnChange = (patch: Partial<PersonalInputs>) => void;
 
-type ToggleId = 'yourNotEmployed' | 'yourStateTaxedDeferral';
+type ToggleId = 'yourNewHire' | 'yourStateTaxedDeferral';
 
 interface ToggleProps {
   id: ToggleId;
@@ -206,7 +206,7 @@ function Toggle({ id, checked, onChecked, hintId }: ToggleProps) {
 
 /** The box stays in place for a new hire, so the form does not move. */
 function PriorPayCell({ personal, onChange }: { personal: PersonalInputs; onChange: OnChange }) {
-  const hired = personal.yourNotEmployed;
+  const newHire = personal.yourNewHire;
   const boxId = useId();
   return (
     <FieldGroup hints={['yourPriorPay']}>
@@ -221,16 +221,16 @@ function PriorPayCell({ personal, onChange }: { personal: PersonalInputs; onChan
               decimals={2}
               aria-describedby={hintId}
               allowBlank
-              placeholder={hired ? 'n/a' : 'Same as this year'}
-              disabled={hired}
-              value={hired ? null : personal.yourPriorPay}
+              placeholder={newHire ? 'n/a' : 'Same as this year'}
+              disabled={newHire}
+              value={newHire ? null : personal.yourPriorPay}
               onValue={(value) => onChange({ yourPriorPay: value })}
             />
             <Toggle
-              id="yourNotEmployed"
-              checked={hired}
+              id="yourNewHire"
+              checked={newHire}
               hintId={hintId}
-              onChecked={(checked) => onChange({ yourNotEmployed: checked })}
+              onChecked={(checked) => onChange({ yourNewHire: checked })}
             />
           </div>
         </div>
