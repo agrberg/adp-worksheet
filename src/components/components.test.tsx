@@ -1,4 +1,4 @@
-import { THEME_KEY } from 'ledger-theme';
+import { THEME_KEY } from 'ledger-kit';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test } from 'vitest';

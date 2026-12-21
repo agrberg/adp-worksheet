@@ -9,7 +9,7 @@ import type { InputMode, PlanInputs } from '../state/types.ts';
 import { CohortTable } from './CohortTable.tsx';
 import { Field } from './Field.tsx';
 import { NumberInput } from './NumberInput.tsx';
-import { CopyButton, PartHeader } from 'ledger-theme';
+import { CopyButton, PartHeader } from 'ledger-kit';
 
 interface PartIIProps {
   inputs: PlanInputs;
