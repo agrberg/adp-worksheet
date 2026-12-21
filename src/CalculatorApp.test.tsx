@@ -594,7 +594,7 @@ describe('opening a link, clearing, and typing', () => {
     }
   });
 
-  test('a number with a dollar sign and commas reads as the number, and text that is not a number is flagged', async () => {
+  test('a number with a dollar sign and commas reads as the number, and letters cannot be typed', async () => {
     render(<CalculatorApp />);
     await retype('Your pay', '$85,000');
     expect(JSON.parse(window.localStorage.getItem('adp-worksheet:personal:v1')!).yourPay).toBe(85_000);
@@ -602,10 +602,8 @@ describe('opening a link, clearing, and typing', () => {
 
     await retype('Your pay', 'lots');
     const box = screen.getByLabelText('Your pay', { exact: true });
-    expect(box).toHaveAttribute('aria-invalid', 'true');
-    expect(document.getElementById(box.getAttribute('aria-describedby')!.split(' ').at(-1)!)).toHaveTextContent(
-      /Enter a number/,
-    );
+    expect(box).toHaveValue('');
+    expect(box).not.toHaveAttribute('aria-invalid');
   });
 
   test('removing a group moves the focus to the next Remove button, and to Add a group after the last one', async () => {

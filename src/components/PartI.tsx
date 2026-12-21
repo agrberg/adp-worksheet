@@ -1,8 +1,7 @@
 import { PLAN_YEARS, type PlanYear, type TopPaidSummary } from '../engine/index.ts';
 import type { PlanInputs } from '../state/types.ts';
 import { Field } from './Field.tsx';
-import { NumberInput } from './NumberInput.tsx';
-import { PartHeader } from 'ledger-kit';
+import { NumberInput, PartHeader } from 'ledger-kit';
 import { SAFE_HARBOR_LABELS, topPaidReadout } from './partIText.ts';
 
 interface PartIProps {
@@ -49,6 +48,7 @@ export function PartI({ inputs, topPaid, onChange }: PartIProps) {
         <Field id="earningsRate">
           {(control) => (
             <NumberInput
+              decimals={3}
               {...control}
               value={inputs.earningsRate}
               onValue={(value) => onChange({ earningsRate: value ?? 0 })}
