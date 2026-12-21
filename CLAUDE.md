@@ -36,7 +36,7 @@ Before you finish a change, run `format:check`, `lint`, `test`, and `build`. CI 
 - `src/engine/` must not import React or touch the DOM. It takes inputs and returns results.
 - Add a calculator field: add an entry to the field registry and a docs anchor. A test fails otherwise.
 - Shared styles and components come from `ledger-kit`. Change them in that repo, tag a release, and bump the tag in `package.json`. Keep here only what is specific to this app.
-- Add a tax year: run the Tax year workflow or `npm run fetch-year` in ledger-tax (see "Add a tax year" in its [README](https://github.com/agrberg/ledger-tax#add-a-tax-year)), tag a release there, and bump the pin here. Then add the year to `PLAN_YEARS` in `src/engine/years/index.ts` and to the `PlanYear` type in `src/engine/types.ts`. The limits come from ledger-tax; change them there.
+- Add a tax year: run `npm run fetch-year` in ledger-tax (see "Add a tax year" in its [README](https://github.com/agrberg/ledger-tax#add-a-tax-year)), tag a release there, and bump the pin here. Then add the year to `PLAN_YEARS` in `src/engine/years/index.ts` and to the `PlanYear` type in `src/engine/types.ts`. The limits come from ledger-tax; change them there.
 - The Content Security Policy tag is added at build time only, so it does not block the dev server.
 - No runtime network request, analytics, or CDN font. Personal inputs stay in `localStorage`. They go into a share link only through the copy button that includes Part V. The other button leaves them out.
 
