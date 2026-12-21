@@ -443,7 +443,7 @@ describe('Part V', () => {
   test('the tax illustration reads the Roth share and the tax rates as percents', async () => {
     render(<CalculatorApp />);
     await choosePreset('low-participation');
-    await typeInto('Roth share %', '50');
+    await typeInto('Roth share', '50');
     await typeInto('Your pay', '250000');
     await typeInto('Your deferral', '9');
     await typeInto('State marginal rate', '8');
@@ -853,5 +853,27 @@ describe('the Workforce table for a new hire', () => {
     const cell = document.querySelector('td.status-cell .ledger-status') as HTMLElement;
     expect(cell.querySelector('strong')).not.toBeNull();
     expect(cell.querySelector('.ledger-ratio')).toHaveTextContent(/^\d+\.\d\d%$/);
+  });
+});
+
+describe('units beside the number', () => {
+  test.each([
+    ['Earnings', '%'],
+    ['Roth share', '%'],
+    ['State marginal rate', '%'],
+    ['Your pay', '$'],
+  ])('%s shows %s in the box and not in its label', (label, unit) => {
+    render(<CalculatorApp />);
+    expect(screen.getByLabelText(label, { exact: true }).parentElement).toHaveTextContent(unit);
+    expect(screen.queryByText(new RegExp(`^${label}\\s*[%$]`))).toBeNull();
+  });
+
+  test('the quick check boxes show % and a text box does not', async () => {
+    render(<CalculatorApp />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Quick check' }));
+    for (const label of ['HCE average deferral', 'NHCE average deferral']) {
+      expect(screen.getByLabelText(label).parentElement, label).toHaveTextContent('%');
+    }
+    expect(screen.getByLabelText('Load an example').parentElement).not.toHaveTextContent(/[%$]/);
   });
 });

@@ -49,6 +49,7 @@ export function PartI({ inputs, topPaid, onChange }: PartIProps) {
           {(control) => (
             <NumberInput
               decimals={3}
+              suffix="%"
               {...control}
               value={inputs.earningsRate}
               onValue={(value) => onChange({ earningsRate: value ?? 0 })}

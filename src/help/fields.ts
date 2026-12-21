@@ -38,14 +38,14 @@ export const FIELDS = [
   {
     id: 'earningsRate',
     part: 'I',
-    label: 'Earnings %',
+    label: 'Earnings',
     hint: 'Gain or loss on the money if a refund is needed.',
     anchor: 'refund-earnings',
   },
   {
     id: 'rothShare',
     part: 'V',
-    label: 'Roth share %',
+    label: 'Roth share',
     hint: 'The Roth part of a refund is not taxed. Earnings are.',
     anchor: 'roth-refunds',
   },

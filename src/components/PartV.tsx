@@ -253,6 +253,7 @@ function StateCell({ personal, onChange }: { personal: PersonalInputs; onChange:
             </label>
             <NumberInput
               decimals={3}
+              suffix="%"
               id={rateId}
               aria-describedby={hintId}
               value={personal.yourStateRate}
@@ -284,6 +285,7 @@ export function PartV({ personal, you, onChange, onClear }: PartVProps) {
           {(control) => (
             <NumberInput
               decimals={2}
+              prefix="$"
               {...control}
               value={personal.yourPay}
               onValue={(value) => onChange({ yourPay: value ?? 0 })}
@@ -333,6 +335,7 @@ export function PartV({ personal, you, onChange, onClear }: PartVProps) {
           {(control) => (
             <NumberInput
               decimals={3}
+              suffix="%"
               {...control}
               value={personal.yourRothShare}
               onValue={(value) => onChange({ yourRothShare: value ?? 0 })}
