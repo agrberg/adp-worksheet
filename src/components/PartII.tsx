@@ -8,8 +8,7 @@ import type { CohortStatus } from '../state/toPeople.ts';
 import type { InputMode, PlanInputs } from '../state/types.ts';
 import { CohortTable } from './CohortTable.tsx';
 import { Field } from './Field.tsx';
-import { NumberInput } from './NumberInput.tsx';
-import { CopyButton, PartHeader } from 'ledger-kit';
+import { CopyButton, NumberInput, PartHeader } from 'ledger-kit';
 
 interface PartIIProps {
   inputs: PlanInputs;
@@ -100,6 +99,7 @@ export function PartII({ inputs, personal, statuses, onChange, onReplace }: Part
             <Field id="quickHceAdp">
               {(control) => (
                 <NumberInput
+                  decimals={3}
                   {...control}
                   value={inputs.quickHceAdp}
                   onValue={(value) => onChange({ quickHceAdp: value ?? 0 })}
@@ -109,6 +109,7 @@ export function PartII({ inputs, personal, statuses, onChange, onReplace }: Part
             <Field id="quickNhceAdp">
               {(control) => (
                 <NumberInput
+                  decimals={3}
                   {...control}
                   value={inputs.quickNhceAdp}
                   onValue={(value) => onChange({ quickNhceAdp: value ?? 0 })}

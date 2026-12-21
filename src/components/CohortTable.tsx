@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Popover } from 'radix-ui';
+import { NumberInput } from 'ledger-kit';
 import { columnLabelOf, fieldById, type FieldId } from '../help/fields.ts';
 import { docsHref } from '../help/links.ts';
 import { formatPercent } from '../format.ts';
@@ -8,7 +9,6 @@ import { NHCE_DEFAULT_PERCENT, withDeferralDefault } from '../state/deferralDefa
 import { MAX_COHORTS, MAX_LABEL, withDeferralUnit } from '../state/normalize.ts';
 import type { CohortStatus } from '../state/toPeople.ts';
 import type { Cohort } from '../state/types.ts';
-import { NumberInput } from './NumberInput.tsx';
 
 interface CohortTableProps {
   planYear: PlanYear;
@@ -222,6 +222,7 @@ export function CohortTable({ planYear, cohorts, statuses, onChange }: CohortTab
                   <td>
                     <CellLabel id="pay" />
                     <NumberInput
+                      decimals={2}
                       {...aria('pay')}
                       className="num"
                       value={cohort.pay}
@@ -231,6 +232,7 @@ export function CohortTable({ planYear, cohorts, statuses, onChange }: CohortTab
                   <td>
                     <CellLabel id="priorYearPay" />
                     <NumberInput
+                      decimals={2}
                       {...aria('priorYearPay')}
                       className="num"
                       allowBlank
@@ -254,6 +256,7 @@ export function CohortTable({ planYear, cohorts, statuses, onChange }: CohortTab
                   <td>
                     <CellLabel id="participation" />
                     <NumberInput
+                      decimals={3}
                       {...aria('participation')}
                       className="num"
                       value={cohort.participation}
@@ -264,6 +267,7 @@ export function CohortTable({ planYear, cohorts, statuses, onChange }: CohortTab
                     <CellLabel id="deferral" />
                     <span className="deferral-cell">
                       <NumberInput
+                        decimals={3}
                         {...aria('deferral')}
                         className="num"
                         value={cohort.deferral}

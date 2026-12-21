@@ -7,8 +7,7 @@ import { DEFAULT_PRESET } from '../presets/index.ts';
 import { FEDERAL_RATES, type PersonalInputs } from '../state/personal.ts';
 import type { YouResult } from '../state/you.ts';
 import { Field, FieldGroup } from './Field.tsx';
-import { NumberInput } from './NumberInput.tsx';
-import { PartHeader } from 'ledger-kit';
+import { NumberInput, PartHeader } from 'ledger-kit';
 
 interface PartVProps {
   personal: PersonalInputs;
@@ -226,6 +225,7 @@ function PriorPayCell({ personal, onChange }: { personal: PersonalInputs; onChan
           />
           <div className="field-part" data-field="yourPriorPay">
             <NumberInput
+              decimals={2}
               aria-label={fieldById('yourPriorPay').label}
               aria-describedby={hintId}
               allowBlank
@@ -252,6 +252,7 @@ function StateCell({ personal, onChange }: { personal: PersonalInputs; onChange:
               {fieldById('yourStateRate').label}
             </label>
             <NumberInput
+              decimals={3}
               id={rateId}
               aria-describedby={hintId}
               value={personal.yourStateRate}
@@ -281,13 +282,19 @@ export function PartV({ personal, you, onChange, onClear }: PartVProps) {
       <div className="field-grid">
         <Field id="yourPay">
           {(control) => (
-            <NumberInput {...control} value={personal.yourPay} onValue={(value) => onChange({ yourPay: value ?? 0 })} />
+            <NumberInput
+              decimals={2}
+              {...control}
+              value={personal.yourPay}
+              onValue={(value) => onChange({ yourPay: value ?? 0 })}
+            />
           )}
         </Field>
         <Field id="yourDeferral">
           {(control) => (
             <span className="deferral-cell">
               <NumberInput
+                decimals={3}
                 {...control}
                 value={personal.yourDeferral}
                 onValue={(value) => onChange({ yourDeferral: value ?? 0 })}
@@ -325,6 +332,7 @@ export function PartV({ personal, you, onChange, onClear }: PartVProps) {
         <Field id="rothShare">
           {(control) => (
             <NumberInput
+              decimals={3}
               {...control}
               value={personal.yourRothShare}
               onValue={(value) => onChange({ yourRothShare: value ?? 0 })}
