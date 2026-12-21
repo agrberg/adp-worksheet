@@ -180,62 +180,60 @@ function TaxIllustration({ personal, you }: { personal: PersonalInputs; you: You
 
 type OnChange = (patch: Partial<PersonalInputs>) => void;
 
-type CheckId = 'yourNotEmployed' | 'yourStateTaxedDeferral';
+type ToggleId = 'yourNotEmployed' | 'yourStateTaxedDeferral';
 
-interface CheckProps {
-  id: CheckId;
+interface ToggleProps {
+  id: ToggleId;
   checked: boolean;
   onChecked: (checked: boolean) => void;
-  /** Set for a box whose hint is shared with a neighbor. */
-  hintId?: string;
+  hintId: string;
 }
 
-function Check({ id, checked, onChecked, hintId }: CheckProps) {
-  const controlId = useId();
+/** A button that stays pressed in while on, beside the box it qualifies. */
+function Toggle({ id, checked, onChecked, hintId }: ToggleProps) {
   return (
-    <div className="field-part check-row" data-field={id}>
-      <span className="check-row__box">
-        <input
-          id={controlId}
-          type="checkbox"
-          aria-describedby={hintId}
-          checked={checked}
-          onChange={(event) => onChecked(event.target.checked)}
-        />
-        <label className="field__label" htmlFor={controlId}>
-          {fieldById(id).label}
-        </label>
-      </span>
-    </div>
+    <label className="button toggle" data-field={id}>
+      <input
+        type="checkbox"
+        aria-describedby={hintId}
+        checked={checked}
+        onChange={(event) => onChecked(event.target.checked)}
+      />
+      {fieldById(id).label}
+    </label>
   );
 }
 
 /** The box stays in place for a new hire, so the form does not move. */
 function PriorPayCell({ personal, onChange }: { personal: PersonalInputs; onChange: OnChange }) {
   const hired = personal.yourNotEmployed;
+  const boxId = useId();
   return (
     <FieldGroup hints={['yourPriorPay']}>
       {(hintId) => (
-        <>
-          <Check
-            id="yourNotEmployed"
-            checked={hired}
-            hintId={hintId}
-            onChecked={(checked) => onChange({ yourNotEmployed: checked })}
-          />
-          <div className="field-part" data-field="yourPriorPay">
+        <div className="field-part" data-field="yourPriorPay">
+          <label className="field__label" htmlFor={boxId}>
+            {fieldById('yourPriorPay').label}
+          </label>
+          <div className="field__row">
             <NumberInput
+              id={boxId}
               decimals={2}
-              aria-label={fieldById('yourPriorPay').label}
               aria-describedby={hintId}
               allowBlank
-              placeholder={hired ? 'n/a' : "Last year's pay (blank: same)"}
+              placeholder={hired ? 'n/a' : 'Same as this year'}
               disabled={hired}
               value={hired ? null : personal.yourPriorPay}
               onValue={(value) => onChange({ yourPriorPay: value })}
             />
+            <Toggle
+              id="yourNotEmployed"
+              checked={hired}
+              hintId={hintId}
+              onChecked={(checked) => onChange({ yourNotEmployed: checked })}
+            />
           </div>
-        </>
+        </div>
       )}
     </FieldGroup>
   );
@@ -246,11 +244,11 @@ function StateCell({ personal, onChange }: { personal: PersonalInputs; onChange:
   return (
     <FieldGroup hints={['yourStateTaxedDeferral']}>
       {(hintId) => (
-        <>
-          <div className="field-part" data-field="yourStateRate">
-            <label className="field__label" htmlFor={rateId}>
-              {fieldById('yourStateRate').label}
-            </label>
+        <div className="field-part" data-field="yourStateRate">
+          <label className="field__label" htmlFor={rateId}>
+            {fieldById('yourStateRate').label}
+          </label>
+          <div className="field__row">
             <NumberInput
               decimals={3}
               suffix="%"
@@ -259,14 +257,14 @@ function StateCell({ personal, onChange }: { personal: PersonalInputs; onChange:
               value={personal.yourStateRate}
               onValue={(value) => onChange({ yourStateRate: value ?? 0 })}
             />
+            <Toggle
+              id="yourStateTaxedDeferral"
+              checked={personal.yourStateTaxedDeferral}
+              hintId={hintId}
+              onChecked={(checked) => onChange({ yourStateTaxedDeferral: checked })}
+            />
           </div>
-          <Check
-            id="yourStateTaxedDeferral"
-            checked={personal.yourStateTaxedDeferral}
-            hintId={hintId}
-            onChecked={(checked) => onChange({ yourStateTaxedDeferral: checked })}
-          />
-        </>
+        </div>
       )}
     </FieldGroup>
   );

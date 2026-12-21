@@ -123,7 +123,7 @@ test('the status and the tax illustration sit side by side, and the page does no
   expect(withRefund.tax.y).toBe(withRefund.status.y);
   expect(withRefund.tax.x).toBeGreaterThan(withRefund.status.x + withRefund.status.width - 1);
 
-  await page.getByLabel('Hired this year?').check();
+  await page.getByLabel('New hire?').check();
   await expect(page.getByRole('heading', { name: 'Tax illustration' })).toHaveCount(0);
   const withoutRefund = { status: await pageBox(status), tax: await pageBox(tax) };
   expect(withoutRefund.tax.height).toBe(withRefund.tax.height);

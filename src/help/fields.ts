@@ -139,14 +139,14 @@ export const FIELDS = [
   {
     id: 'yourPriorPay',
     part: 'V',
-    label: 'Your pay last year',
-    hint: "Last year's pay determines your HCE status.",
+    label: "Last year's pay",
+    hint: "Last year's pay determines your HCE status. A new hire has none.",
     anchor: 'hce-lookback',
   },
   {
     id: 'yourNotEmployed',
     part: 'V',
-    label: 'Hired this year?',
+    label: 'New hire?',
     hint: 'A new hire has no pay last year.',
     anchor: 'new-hires',
   },
@@ -188,8 +188,8 @@ export const FIELDS = [
   {
     id: 'yourStateTaxedDeferral',
     part: 'V',
-    label: 'State taxes 401(k) deferrals',
-    hint: 'Check the box if your state counts 401(k) deferrals as income, e.g. PA.',
+    label: 'Deferrals taxed',
+    hint: 'Press the button if your state counts 401(k) deferrals as income, e.g. PA.',
     anchor: 'refund-state-tax',
   },
   {

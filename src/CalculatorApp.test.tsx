@@ -693,20 +693,20 @@ describe('a new hire in the Workforce table', () => {
 describe('the top-paid readout on the page', () => {
   const readout = () => document.querySelector('.field-readout');
 
-  test('shows only while the election is on, and follows the workforce', async () => {
+  test('has text only while the election is on, and follows the workforce', async () => {
     render(<CalculatorApp />);
-    expect(readout()).toBeNull();
+    expect(readout()).toBeEmptyDOMElement();
     await choosePreset('top-paid-on');
     expect(readout()).toHaveTextContent('The top 20% is 10 of 50 people: pay last year of $260,000 or more.');
     await choosePreset('top-paid-off');
-    expect(readout()).toBeNull();
+    expect(readout()).toBeEmptyDOMElement();
   });
 
-  test('goes away in quick-check mode, which has no groups of people', async () => {
+  test('empties in quick-check mode, which has no groups of people', async () => {
     render(<CalculatorApp />);
     await choosePreset('top-paid-on');
     await userEvent.click(screen.getByRole('tab', { name: 'Quick check' }));
-    expect(readout()).toBeNull();
+    expect(readout()).toBeEmptyDOMElement();
   });
 });
 
@@ -721,38 +721,38 @@ describe('Part I layout', () => {
     ]);
     const split = document.querySelector('.field-split') as HTMLElement;
     expect(split.querySelector('[data-field="topPaidGroup"]')).not.toBeNull();
-    expect(split.querySelector('.field-readout')).toBeNull();
+    expect(split.querySelector('.field-readout')).toBeEmptyDOMElement();
     await choosePreset('top-paid-on');
-    expect(split.querySelector('.field-readout')).not.toBeNull();
+    expect(split.querySelector('.field-readout')).not.toBeEmptyDOMElement();
     expect(grid.querySelector('.field-readout')).toBeNull();
   });
 });
 
 describe('Part V layout', () => {
-  test('Hired this year disables the last year pay box and keeps it in place, and clearing it enables the box again', async () => {
+  test('New hire disables the last year pay box and keeps it in place, and clearing it enables the box again', async () => {
     render(<CalculatorApp />);
-    const box = () => within(partFive()).getByLabelText('Your pay last year');
+    const box = () => within(partFive()).getByLabelText("Last year's pay");
     expect(box()).toBeEnabled();
-    await userEvent.click(within(partFive()).getByLabelText('Hired this year?'));
+    await userEvent.click(within(partFive()).getByLabelText('New hire?'));
     expect(box()).toBeDisabled();
     expect(box()).toHaveValue('');
     expect(box()).toHaveAttribute('placeholder', 'n/a');
-    await userEvent.click(within(partFive()).getByLabelText('Hired this year?'));
+    await userEvent.click(within(partFive()).getByLabelText('New hire?'));
     expect(box()).toBeEnabled();
   });
 
-  test('a pay typed last year comes back after Hired this year is cleared', async () => {
+  test('a pay typed last year comes back after New hire is cleared', async () => {
     render(<CalculatorApp />);
-    await userEvent.type(within(partFive()).getByLabelText('Your pay last year'), '70000');
-    await userEvent.click(within(partFive()).getByLabelText('Hired this year?'));
-    await userEvent.click(within(partFive()).getByLabelText('Hired this year?'));
-    expect(within(partFive()).getByLabelText('Your pay last year')).toHaveValue('70000');
+    await userEvent.type(within(partFive()).getByLabelText("Last year's pay"), '70000');
+    await userEvent.click(within(partFive()).getByLabelText('New hire?'));
+    await userEvent.click(within(partFive()).getByLabelText('New hire?'));
+    expect(within(partFive()).getByLabelText("Last year's pay")).toHaveValue('70000');
   });
 
   test('a pair shares one cell with one hint and one link', () => {
     render(<CalculatorApp />);
     for (const [first, second] of [
-      ['yourNotEmployed', 'yourPriorPay'],
+      ['yourPriorPay', 'yourNotEmployed'],
       ['yourStateRate', 'yourStateTaxedDeferral'],
     ] as const) {
       const cell = partFive().querySelector(`[data-field="${first}"]`)!.parentElement as HTMLElement;
@@ -782,7 +782,7 @@ describe('Part V layout', () => {
     expect(order).toEqual([
       'yourPay',
       'yourDeferral',
-      'yourNotEmployed',
+      'yourPriorPay',
       'yourFedRate',
       'yourStateRate',
       'rothShare',
@@ -804,7 +804,7 @@ describe('Part V layout', () => {
 
   test('ticking the state box leaves the state rate box in use', async () => {
     render(<CalculatorApp />);
-    await userEvent.click(within(partFive()).getByLabelText('State taxes 401(k) deferrals'));
+    await userEvent.click(within(partFive()).getByLabelText('Deferrals taxed'));
     expect(within(partFive()).getByLabelText('State marginal rate')).toBeEnabled();
   });
 });
