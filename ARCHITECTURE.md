@@ -22,7 +22,7 @@ The site has two pages built from one Vite project. Both pages share the theme a
 
 ## Tax years
 
-`src/engine/years/` holds the IRS dollar limits of each year. `src/engine/years/README.md` lists the steps to add a year.
+The IRS dollar limits of each year come from [`ledger-tax`](https://github.com/agrberg/ledger-tax) (`src/retirement/`), a git dependency pinned to a release tag. [`docs/sources.md`](https://github.com/agrberg/ledger-tax/blob/main/docs/sources.md) says where each limit comes from. `src/engine/years/index.ts` re-exports them and holds the plan years this app offers.
 
 ## Theme
 
